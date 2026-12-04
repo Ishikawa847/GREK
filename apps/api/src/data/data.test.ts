@@ -53,6 +53,31 @@ describe('マスタデータ', () => {
         expect(unique(QUESTIONS.map((question) => question.id))).toBe(true)
     })
 
+    test('設問は1軸5問・全20問（REQUIREMENTS.md 1章）', () => {
+        expect(QUESTIONS).toHaveLength(20)
+        for (const axisId of AXIS_IDS) expect(QUESTIONS.filter((q) => q.axis === axisId)).toHaveLength(5)
+    })
+
+    test('各軸に逆転項目が1〜2問ある', () => {
+        for (const axisId of AXIS_IDS) {
+            const reversed = QUESTIONS.filter((q) => q.axis === axisId && q.reversed).length
+            expect(reversed, axisId).toBeGreaterThanOrEqual(1)
+            expect(reversed, axisId).toBeLessThanOrEqual(2)
+        }
+    })
+
+    test('決め手の設問は逆転項目にしない（「当てはまる」がそのまま正の極になる問いで決める）', () => {
+        for (const question of QUESTIONS.filter((q) => q.isTiebreaker)) expect(question.reversed).toBe(false)
+    })
+
+    test('同じ軸の設問が続かない', () => {
+        for (let i = 1; i < QUESTIONS.length; i++) expect(QUESTIONS[i].axis).not.toBe(QUESTIONS[i - 1].axis)
+    })
+
+    test('仮の設問が残っていない', () => {
+        for (const question of QUESTIONS) expect(question.text).not.toContain('（仮）')
+    })
+
     test('軸ごとの設問数がそろっている', () => {
         const counts = AXIS_IDS.map((axisId) => QUESTIONS.filter((question) => question.axis === axisId).length)
         expect(new Set(counts).size).toBe(1)
