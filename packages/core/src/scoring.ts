@@ -13,7 +13,8 @@ export class InvalidAnswersError extends Error {
     readonly questionId: string
 
     constructor(reason: InvalidAnswersReason, questionId: string) {
-        super(`invalid answers: ${reason} (${questionId})`)
+        // 利用者が送った値をメッセージに入れない（ログやレスポンスに出しても安全にする）
+        super(`invalid answers: ${reason}`)
         this.name = 'InvalidAnswersError'
         this.reason = reason
         this.questionId = questionId
@@ -100,7 +101,8 @@ export const toTypeCode = (
         return pole === 'negative' ? axis.negativeCode : axis.positiveCode
     }).join('')
 
-// 正の極に寄っている割合（0〜100 の整数）。(S + 3n) ÷ 6n × 100
+// 正の極に寄っている割合（0〜100 の整数）。(S + 3n) ÷ 6n × 100（3n = SCALE_MAX * n、6n = 2 * SCALE_MAX * n）
+// n = 0 は diagnose 経由では起きない（各軸に決め手が1問ある）。単体で呼ばれたときの防御として中央の 50 にする
 export const toPercent = (sums: AxisRecord, counts: AxisRecord): AxisRecord => {
     const result = emptyRecord()
     for (const axisId of AXIS_IDS) {
@@ -111,6 +113,7 @@ export const toPercent = (sums: AxisRecord, counts: AxisRecord): AxisRecord => {
 }
 
 // 哲学者と同じ -3〜+3 のスケールの座標。S ÷ n
+// n = 0 は diagnose 経由では起きない。単体で呼ばれたときの防御として中央の 0 にする
 export const toCoordinate = (sums: AxisRecord, counts: AxisRecord): Coordinate => {
     const result = emptyRecord()
     for (const axisId of AXIS_IDS) {
