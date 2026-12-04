@@ -19,6 +19,15 @@ describe('マスタデータ', () => {
         expect(AXES.map((axis) => axis.id)).toEqual([...AXIS_IDS])
     })
 
+    test('コードの文字は REQUIREMENTS.md 2章のとおり', () => {
+        expect(AXES.map((axis) => [axis.id, axis.negativeCode, axis.positiveCode])).toEqual([
+            ['good', 'A', 'H'],
+            ['knowledge', 'T', 'E'],
+            ['society', 'L', 'P'],
+            ['stance', 'K', 'S'],
+        ])
+    })
+
     test('コードの文字は各1文字で、8文字が互いに重ならない', () => {
         const codes = AXES.flatMap((axis) => [axis.negativeCode, axis.positiveCode])
         for (const code of codes) expect(code).toMatch(/^[A-Z]$/)

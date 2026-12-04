@@ -7,37 +7,37 @@ INSERT INTO `axes` (`id`, `name`, `negative_label`, `positive_label`, `negative_
 --> statement-breakpoint
 INSERT INTO `axes` (`id`, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order`) VALUES ('stance', '世界への構え', '秩序への信頼', '懐疑・吟味', 'K', 'S', 'positive', 4);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('ATLK', '星辰の観想者', '欲を抑え、ひとり静かに世界の理を思索する。宇宙には秩序があると信じ、それを理解することを徳とする');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('ATLK', '星辰の観想者', '欲を抑え、ひとり静かに世界の理を思索する。宇宙には秩序があると信じ、それを理解することを徳とする', 1);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('ATLS', '沈黙の探究者', '欲を抑えて独りで考え抜くが、答えを急がない。確かに見えるものほど疑ってかかる');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('ATLS', '沈黙の探究者', '欲を抑えて独りで考え抜くが、答えを急がない。確かに見えるものほど疑ってかかる', 2);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('ATPK', '理想国家の設計者', '正しい理念を頭で描き、それに沿って社会を形づくろうとする。秩序と徳を重んじる');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('ATPK', '理想国家の設計者', '正しい理念を頭で描き、それに沿って社会を形づくろうとする。秩序と徳を重んじる', 3);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('ATPS', '広場の問答家', '人々の中に入り、問いを投げかけて当たり前を揺さぶる。原理を求めつつ、安易な答えは信じない');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('ATPS', '広場の問答家', '人々の中に入り、問いを投げかけて当たり前を揺さぶる。原理を求めつつ、安易な答えは信じない', 4);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('AELK', '山野の修行者', '経験から学んだ節度ある暮らしを、ひとりで淡々と守る。自然の決まりに身を委ねる');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('AELK', '山野の修行者', '経験から学んだ節度ある暮らしを、ひとりで淡々と守る。自然の決まりに身を委ねる', 5);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('AELS', '樽に住む自由人', '慣習や持ち物を捨て、実地で確かめたものだけを信じる。世間の常識を笑い飛ばす');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('AELS', '樽に住む自由人', '慣習や持ち物を捨て、実地で確かめたものだけを信じる。世間の常識を笑い飛ばす', 6);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('AEPK', '柱廊の守り手', '務めを果たすことを徳とし、現場で役割を担う。世界は理にかなって動いていると信じる');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('AEPK', '柱廊の守り手', '務めを果たすことを徳とし、現場で役割を担う。世界は理にかなって動いていると信じる', 7);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('AEPS', '現場の批評家', '社会に関わりながら、経験をもとに制度や慣習を吟味し続ける。正しさのためなら耳の痛いことも言う');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('AEPS', '現場の批評家', '社会に関わりながら、経験をもとに制度や慣習を吟味し続ける。正しさのためなら耳の痛いことも言う', 8);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HTLK', '書斎の楽天家', '静かな思索そのものを楽しみとし、世界の調和に安らぎを見いだす');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('HTLK', '書斎の楽天家', '静かな思索そのものを楽しみとし、世界の調和に安らぎを見いだす', 9);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HTLS', '夢想する懐疑家', 'ひとりで考えることを楽しみつつ、どんな説にも距離を置く。判断を保留して心の平静を保つ');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('HTLS', '夢想する懐疑家', 'ひとりで考えることを楽しみつつ、どんな説にも距離を置く。判断を保留して心の平静を保つ', 10);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HTPK', '饗宴の語り手', '人と語らい、美しい理念を分かち合うことに喜びを感じる。調和のとれた社会を思い描く');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('HTPK', '饗宴の語り手', '人と語らい、美しい理念を分かち合うことに喜びを感じる。調和のとれた社会を思い描く', 11);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HTPS', '談論の遊び手', '議論そのものを楽しむ。人の集まる場で、常識をひっくり返す問いを投げて面白がる');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('HTPS', '談論の遊び手', '議論そのものを楽しむ。人の集まる場で、常識をひっくり返す問いを投げて面白がる', 12);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HELK', '庭園の友', '親しい人との穏やかな日々を何より大切にする。経験に学び、余計な欲や不安から離れて暮らす');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('HELK', '庭園の友', '親しい人との穏やかな日々を何より大切にする。経験に学び、余計な欲や不安から離れて暮らす', 13);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HELS', '気ままな旅人', '自分の目で見て楽しいものを選び、しがらみからは距離を置く。決まりごとより実感を信じる');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('HELS', '気ままな旅人', '自分の目で見て楽しいものを選び、しがらみからは距離を置く。決まりごとより実感を信じる', 14);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HEPK', '学園の実務家', '観察と経験から物事を体系立て、社会の中で役立てる。よく生きることを人々と共に楽しむ');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('HEPK', '学園の実務家', '観察と経験から物事を体系立て、社会の中で役立てる。よく生きることを人々と共に楽しむ', 15);
 --> statement-breakpoint
-INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HEPS', '市場の実験家', '人と関わりながら、試して確かめることを楽しむ。うまくいかなければやり方ごと変える');
+INSERT INTO `types` (`code`, `name`, `description`, `sort_order`) VALUES ('HEPS', '市場の実験家', '人と関わりながら、試して確かめることを楽しむ。うまくいかなければやり方ごと変える', 16);
 --> statement-breakpoint
 INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('socrates', 'ソクラテス', NULL, '無知の知を自覚し、問答によって吟味し続けた哲学者', '単に生きることではなく、善く生きることが大切である', 'socrates', -1, 0, 1, 3, 1);
 --> statement-breakpoint

@@ -173,13 +173,14 @@ GREK/
 |---|---|---|
 | `axes` | `id`（`good` など）, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order` | 4軸の定義とコードの文字 |
 | `questions` | `id`（UUID）, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active` | 設問。段階は全問共通なので選択肢の表は持たない |
-| `types` | `code`（4文字）, `name`, `description` | 16タイプの名前と解説 |
+| `types` | `code`（4文字）, `name`, `description`, `sort_order` | 16タイプの名前と解説。集計などは `sort_order`（4章の順）で並べる |
 | `philosophers` | `id`（`socrates` など）, `name`, `school`, `description`, `quote`, `image_key`, 座標4列, `sort_order` | 近い哲学者の候補。画像は apps/web に置き、キーだけ持つ。距離が同じときは `sort_order` が先の人物にする |
 | `diagnoses` | `id`（UUID）, `type_code`, 軸ごとの合計 S 4列, 軸ごとの設問数 n 4列, `philosopher_id`, `created_at` | 結果ページと集計に使う |
 | `diagnosis_answers` | `diagnosis_id`, `question_id`, `value`（送信値 r） | 回答そのもの。α係数の計算、設問修正後の再計算に使う |
 
-- 制約: 有効な設問は各軸に決め手が **ちょうど1問**。seed のテストで確認する
+- 制約: 有効な設問は各軸に決め手が **ちょうど1問**。2問以上は DB の部分ユニーク索引で防ぎ、不足は seed のテストと判定の前提の検証（`validateDefinitions`）で見る
 - seed（軸・タイプ・哲学者・設問）の正本は `apps/api/src/data` の TypeScript。マイグレーションの SQL はそこから生成する
+- 本番の D1 に適用したマイグレーションは書き換えない。適用後のデータの変更は、新しい番号のマイグレーションで行う
 - 診断 ID は連番にせず UUID にする（他人の結果を順に見て回られないように）
 - 集計は `SELECT type_code, COUNT(*) FROM diagnoses GROUP BY type_code` で出す。遅くなったら集計テーブルを別に持つ
 - 保存するのは匿名の回答と結果だけ。IP アドレスや User-Agent は保存しない

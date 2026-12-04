@@ -52,7 +52,11 @@ export const createD1Store = (d1: D1Database): Store => {
                 quote: row.quote,
             }))
         },
-        getTypes: async () => db.select().from(schema.types),
+        getTypes: async () =>
+            db
+                .select({ code: schema.types.code, name: schema.types.name, description: schema.types.description })
+                .from(schema.types)
+                .orderBy(asc(schema.types.sortOrder)),
         saveDiagnosis: async (diagnosis) => {
             // 診断と回答はまとめて書き、途中で失敗したら全部を取り消す
             await db.batch([

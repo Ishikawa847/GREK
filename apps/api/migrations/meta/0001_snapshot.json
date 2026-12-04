@@ -1,6 +1,6 @@
 {
-  "id": "9a87bc86-8152-4786-8cdd-98f6973de9bb",
-  "prevId": "1a69836f-95b1-4559-85e0-db038d296222",
+  "id": "31686345-c19f-4356-99be-ec98854919c2",
+  "prevId": "b20e3999-4e03-40e7-b884-8cec95ce639d",
   "version": "6",
   "dialect": "sqlite",
   "tables": {
@@ -424,6 +424,14 @@
             "sort_order"
           ],
           "isUnique": false
+        },
+        "questions_one_active_tiebreaker": {
+          "name": "questions_one_active_tiebreaker",
+          "columns": [
+            "axis_id"
+          ],
+          "where": "\"questions\".\"is_tiebreaker\" = 1 and \"questions\".\"active\" = 1",
+          "isUnique": true
         }
       },
       "foreignKeys": {
@@ -465,6 +473,13 @@
         "description": {
           "name": "description",
           "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false

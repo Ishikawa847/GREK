@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "1a69836f-95b1-4559-85e0-db038d296222",
+  "id": "b20e3999-4e03-40e7-b884-8cec95ce639d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "axes": {
@@ -424,6 +424,14 @@
             "sort_order"
           ],
           "isUnique": false
+        },
+        "questions_one_active_tiebreaker": {
+          "name": "questions_one_active_tiebreaker",
+          "columns": [
+            "axis_id"
+          ],
+          "isUnique": true,
+          "where": "\"questions\".\"is_tiebreaker\" = 1 and \"questions\".\"active\" = 1"
         }
       },
       "foreignKeys": {
@@ -465,6 +473,13 @@
         "description": {
           "name": "description",
           "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false

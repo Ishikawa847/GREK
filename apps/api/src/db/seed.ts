@@ -4,7 +4,11 @@ import { QUESTIONS } from '../data/questions.ts'
 import { TYPES } from '../data/types.ts'
 
 // マスタデータ（src/data）から seed の SQL を作る。データの正本は src/data で、SQL は生成物
-// 生成: npm run db:seed -w @grek/api
+// 生成: npm run db:seed -w @grek/api（migrations/0001_seed.sql を書き出す）
+//
+// 注意: wrangler は適用済みのマイグレーションをファイル名で判定し、作り直しても再適用しない。
+// 本番の D1 に 0001_seed を適用した後（#12 以降）のデータの変更は、0001 を作り直さず、
+// 新しい番号のマイグレーション（UPDATE / INSERT）で行う
 
 type Value = string | number | boolean | null | undefined
 
@@ -41,7 +45,12 @@ export const buildSeedSql = (): string => {
         ),
         ...insert(
             'types',
-            TYPES.map((type) => ({ code: type.code, name: type.name, description: type.description })),
+            TYPES.map((type, i) => ({
+                code: type.code,
+                name: type.name,
+                description: type.description,
+                sort_order: i + 1,
+            })),
         ),
         ...insert(
             'philosophers',

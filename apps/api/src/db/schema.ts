@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { check, index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { check, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 // REQUIREMENTS.md 6章。列名は snake_case、TypeScript 側は camelCase
 
@@ -31,13 +31,21 @@ export const questions = sqliteTable(
         sortOrder: integer('sort_order').notNull(),
         active: integer('active', { mode: 'boolean' }).notNull().default(true),
     },
-    (table) => [index('questions_active_sort').on(table.active, table.sortOrder)],
+    (table) => [
+        index('questions_active_sort').on(table.active, table.sortOrder),
+        // 有効な決め手の設問は各軸に1問まで（不足は seed のテストと validateDefinitions で見る）
+        uniqueIndex('questions_one_active_tiebreaker')
+            .on(table.axisId)
+            .where(sql`${table.isTiebreaker} = 1 and ${table.active} = 1`),
+    ],
 )
 
 export const types = sqliteTable('types', {
     code: text('code').primaryKey(),
     name: text('name').notNull(),
     description: text('description').notNull(),
+    // 集計（GET /stats）などで REQUIREMENTS.md 4章の順に並べる
+    sortOrder: integer('sort_order').notNull(),
 })
 
 export const philosophers = sqliteTable('philosophers', {

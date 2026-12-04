@@ -38,8 +38,7 @@ describe('seed', () => {
         expect(await store.getAxes()).toEqual(AXES)
         expect(await store.getPhilosophers()).toEqual(PHILOSOPHERS)
         expect(await store.getQuestions()).toEqual(QUESTIONS)
-        expect(await store.getTypes()).toEqual(expect.arrayContaining([...TYPES]))
-        expect(await store.getTypes()).toHaveLength(TYPES.length)
+        expect(await store.getTypes()).toEqual(TYPES)
     })
 })
 
@@ -62,6 +61,22 @@ describe('createD1Store', () => {
             count: number
         }
         expect(count).toBe(QUESTIONS.length)
+    })
+
+    test('有効な決め手の設問を同じ軸に2問は入れられない', async () => {
+        const insert = env.DB.prepare(
+            "INSERT INTO questions (id, axis_id, text, reversed, is_tiebreaker, sort_order, active) VALUES (?, 'good', '', 0, 1, 99, 1)",
+        ).bind('55555555-5555-4555-8555-555555555555')
+        await expect(insert.run()).rejects.toThrow(/UNIQUE/)
+    })
+
+    test('無効な決め手の設問なら、同じ軸に追加できる（入れ替えの途中を許す）', async () => {
+        const id = '66666666-6666-4666-8666-666666666666'
+        const insert = env.DB.prepare(
+            "INSERT INTO questions (id, axis_id, text, reversed, is_tiebreaker, sort_order, active) VALUES (?, 'good', '', 0, 1, 99, 0)",
+        ).bind(id)
+        await expect(insert.run()).resolves.toBeTruthy()
+        await env.DB.prepare('DELETE FROM questions WHERE id = ?').bind(id).run()
     })
 
     test('存在しない id は undefined', async () => {

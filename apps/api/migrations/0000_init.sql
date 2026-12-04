@@ -64,8 +64,10 @@ CREATE TABLE `questions` (
 );
 --> statement-breakpoint
 CREATE INDEX `questions_active_sort` ON `questions` (`active`,`sort_order`);--> statement-breakpoint
+CREATE UNIQUE INDEX `questions_one_active_tiebreaker` ON `questions` (`axis_id`) WHERE "questions"."is_tiebreaker" = 1 and "questions"."active" = 1;--> statement-breakpoint
 CREATE TABLE `types` (
 	`code` text PRIMARY KEY NOT NULL,
 	`name` text NOT NULL,
-	`description` text NOT NULL
+	`description` text NOT NULL,
+	`sort_order` integer NOT NULL
 );
