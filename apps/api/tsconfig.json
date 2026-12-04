@@ -1,8 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // Workers はブラウザの Worker に近い実行環境（console・crypto など）。Workers 固有の型は #7 で足す
-    "lib": ["ES2023", "WebWorker"]
+    "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
   },
-  "include": ["src"]
+  "include": ["src", "scripts", "vitest.config.ts", "drizzle.config.ts"]
 }

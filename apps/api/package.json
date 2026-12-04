@@ -6,17 +6,26 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "dev": "wrangler dev",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:seed": "node scripts/generate-seed.ts",
+    "db:migrate:local": "wrangler d1 migrations apply grek --local"
   },
   "dependencies": {
     "@grek/core": "*",
     "@hono/zod-validator": "^0.9.1",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.3",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "drizzle-kit": "^0.31.11",
     "typescript": "~6.0.2",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "^4.171.0"
   }
 }

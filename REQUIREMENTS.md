@@ -147,7 +147,7 @@ diagnose(answers, questions, axes, philosophers)    → 上をまとめた結果
 | `apps/web` | Next.js（App Router・SSR）。Cloudflare Workers（OpenNext）にデプロイ |
 | `apps/api` | Hono。Cloudflare Workers。**公開URLなし**。web から Service Binding で呼ぶ |
 | `packages/core` | 型と判定ロジック、テスト（Vitest） |
-| DB | Cloudflare D1。マイグレーションは `wrangler d1 migrations`（ORM を使うかは手順5で決める） |
+| DB | Cloudflare D1。DB アクセスは Drizzle（`drizzle-orm/d1`）。マイグレーションは `drizzle-kit` でスキーマから生成し、`wrangler d1 migrations` で適用する |
 | infra | OpenTofu。v1 の `infra/encryption.tf`（state の暗号化）を流用する |
 | Lint / CI | v1 の `.nvmrc`（Node 24）・`.oxlintrc.json`・GitHub Actions をルートに置き、全 workspace に効かせる |
 
@@ -173,12 +173,14 @@ GREK/
 |---|---|---|
 | `axes` | `id`（`good` など）, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order` | 4軸の定義とコードの文字 |
 | `questions` | `id`（UUID）, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active` | 設問。段階は全問共通なので選択肢の表は持たない |
-| `types` | `code`（4文字）, `name`, `description` | 16タイプの名前と解説 |
-| `philosophers` | `id`（`socrates` など）, `name`, `school`, `description`, `quote`, `image_key`, 座標4列 | 近い哲学者の候補。画像は apps/web に置き、キーだけ持つ |
+| `types` | `code`（4文字）, `name`, `description`, `sort_order` | 16タイプの名前と解説。集計などは `sort_order`（4章の順）で並べる |
+| `philosophers` | `id`（`socrates` など）, `name`, `school`, `description`, `quote`, `image_key`, 座標4列, `sort_order` | 近い哲学者の候補。画像は apps/web に置き、キーだけ持つ。距離が同じときは `sort_order` が先の人物にする |
 | `diagnoses` | `id`（UUID）, `type_code`, 軸ごとの合計 S 4列, 軸ごとの設問数 n 4列, `philosopher_id`, `created_at` | 結果ページと集計に使う |
 | `diagnosis_answers` | `diagnosis_id`, `question_id`, `value`（送信値 r） | 回答そのもの。α係数の計算、設問修正後の再計算に使う |
 
-- 制約: 有効な設問は各軸に決め手が **ちょうど1問**。seed のテストで確認する
+- 制約: 有効な設問は各軸に決め手が **ちょうど1問**。2問以上は DB の部分ユニーク索引で防ぎ、不足は seed のテストと判定の前提の検証（`validateDefinitions`）で見る
+- seed（軸・タイプ・哲学者・設問）の正本は `apps/api/src/data` の TypeScript。マイグレーションの SQL はそこから生成する
+- 本番の D1 に適用したマイグレーションは書き換えない。適用後のデータの変更は、新しい番号のマイグレーションで行う
 - 診断 ID は連番にせず UUID にする（他人の結果を順に見て回られないように）
 - 集計は `SELECT type_code, COUNT(*) FROM diagnoses GROUP BY type_code` で出す。遅くなったら集計テーブルを別に持つ
 - 保存するのは匿名の回答と結果だけ。IP アドレスや User-Agent は保存しない
@@ -254,6 +256,5 @@ OpenTofu 用の Cloudflare API トークンは v1 のものを使い回さず、
 |---|---|
 | 設問20問の文面と、どれを逆転項目・決め手にするか | 手順5 |
 | 16タイプの名前の確定と、結果画面用の長い解説 | 手順5 |
-| DB アクセスに ORM（Drizzle など）を使うか | 手順5 |
 | Rate Limiting のしきい値、無料枠で使えるか | 手順9 |
 | 集計を件数が少ないうちも表示するか | 手順8 |

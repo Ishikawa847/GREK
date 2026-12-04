@@ -1,6 +1,12 @@
 import { createApp } from './app.ts'
-import { createMemoryStore } from './store.ts'
+import { createD1Store } from './db/d1-store.ts'
 
-// Workers のエントリ。#7 で D1 の Store に差し替える
-// メモリ内の Store は本番の保存先ではない（Workers では実行環境ごとにメモリが別で、保存した診断が別の環境から見えない）
-export default createApp(createMemoryStore())
+export type Env = {
+    DB: D1Database
+}
+
+// Workers のエントリ。D1 の Store でアプリを作る
+export default {
+    fetch: (request: Request, env: Env, ctx: ExecutionContext) =>
+        createApp(createD1Store(env.DB)).fetch(request, env, ctx),
+} satisfies ExportedHandler<Env>
