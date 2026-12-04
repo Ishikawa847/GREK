@@ -8,10 +8,13 @@
   ],
   "scripts": {
     "lint": "oxlint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
-    "oxlint": "^1.96.0"
+    "oxlint": "^1.96.0",
+    "prettier": "^3.10.2"
   }
 }
