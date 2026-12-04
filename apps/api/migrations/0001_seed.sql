@@ -67,7 +67,7 @@ INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `
 --> statement-breakpoint
 INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('37284446-1b0b-4c69-a74b-73bb475741ef', 'stance', '世の中の出来事は、おおむね筋道や決まりに沿って動いていると思う', 1, 0, 8, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('ed85a496-2da5-4a33-9198-118d6c4a31dc', 'good', 'ぜいたくなものでも、気に入ったなら遠慮せず手に入れたい', 0, 0, 9, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('ed85a496-2da5-4a33-9198-118d6c4a31dc', 'good', 'おいしいものや心地よいものは、遠慮せずに楽しんでいいと思う', 0, 0, 9, 1);
 --> statement-breakpoint
 INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('65ba73b3-c9ca-4111-88f3-d414f74643eb', 'knowledge', '新しいことは、まず原理や仕組みを理解してから取りかかりたい', 1, 0, 10, 1);
 --> statement-breakpoint
@@ -81,9 +81,9 @@ INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `
 --> statement-breakpoint
 INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('ac71b609-66fa-4f02-888a-39822dcdf264', 'society', '社会の課題は、自分も関わって良くしていく責任があると思う', 0, 0, 15, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('dd56164d-0876-4967-a822-525001140d85', 'stance', 'うまくいかないことが起きても、いずれ何か意味があったと思える', 1, 0, 16, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('dd56164d-0876-4967-a822-525001140d85', 'stance', '偶然に見える出来事にも、後から見れば筋の通った理由があると思う', 1, 0, 16, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('82d78f8a-e68c-4a18-977f-f3434fafe0bf', 'good', '楽な道があっても、苦しくても努力する道を選びたい', 1, 0, 17, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('82d78f8a-e68c-4a18-977f-f3434fafe0bf', 'good', '得をしなくても、正しいと思うほうを選びたい', 1, 0, 17, 1);
 --> statement-breakpoint
 INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('9db1c48d-2c92-418a-a89a-915429c16000', 'knowledge', '見たり試したりしなくても、じっくり考えれば分かることは多い', 1, 0, 18, 1);
 --> statement-breakpoint

@@ -5,7 +5,7 @@ import type { Question } from '@grek/core'
 // - reversed: 「当てはまる」と答えると負の極（A・T・L・K）に加点される設問。各軸2問
 // - isTiebreaker: 軸の合計が 0 のときに極を決める設問。各軸1問で、その軸をいちばんまっすぐ聞く問いにする
 // - 並びは軸を順に回し、同じ軸の設問が続かないようにする
-// id は crypto.randomUUID() で作った。seed に入れた後は変えない
+// id は crypto.randomUUID() で作った。本番に適用した後は変えない
 export const QUESTIONS = [
     // 1巡目
     {
@@ -69,7 +69,7 @@ export const QUESTIONS = [
     {
         id: 'ed85a496-2da5-4a33-9198-118d6c4a31dc',
         axis: 'good',
-        text: 'ぜいたくなものでも、気に入ったなら遠慮せず手に入れたい',
+        text: 'おいしいものや心地よいものは、遠慮せずに楽しんでいいと思う',
         reversed: false,
         isTiebreaker: false,
     },
@@ -119,7 +119,7 @@ export const QUESTIONS = [
     {
         id: 'dd56164d-0876-4967-a822-525001140d85',
         axis: 'stance',
-        text: 'うまくいかないことが起きても、いずれ何か意味があったと思える',
+        text: '偶然に見える出来事にも、後から見れば筋の通った理由があると思う',
         reversed: true,
         isTiebreaker: false,
     },
@@ -127,7 +127,7 @@ export const QUESTIONS = [
     {
         id: '82d78f8a-e68c-4a18-977f-f3434fafe0bf',
         axis: 'good',
-        text: '楽な道があっても、苦しくても努力する道を選びたい',
+        text: '得をしなくても、正しいと思うほうを選びたい',
         reversed: true,
         isTiebreaker: false,
     },
