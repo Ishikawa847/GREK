@@ -1,4 +1,4 @@
-import type {Philosopher} from '@grek/core'
+import type { Philosopher } from '@grek/core'
 
 // v1 の src/data/philosophers.ts。image は画像ファイルではなくキー（画像は apps/web に置く）。#7 で D1 の seed に移す
 export const PHILOSOPHERS = [

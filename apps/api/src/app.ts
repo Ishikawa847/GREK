@@ -1,10 +1,17 @@
-import {Hono} from 'hono'
-import {HTTPException} from 'hono/http-exception'
-import {bodyLimit} from 'hono/body-limit'
-import {zValidator} from '@hono/zod-validator'
-import {z} from 'zod'
-import {diagnose, InvalidAnswersError, SCALE_MAX, toPercent, type Diagnosis, type InvalidAnswersReason} from '@grek/core'
-import type {Store} from './store.ts'
+import { Hono } from 'hono'
+import { HTTPException } from 'hono/http-exception'
+import { bodyLimit } from 'hono/body-limit'
+import { zValidator } from '@hono/zod-validator'
+import { z } from 'zod'
+import {
+    diagnose,
+    InvalidAnswersError,
+    SCALE_MAX,
+    toPercent,
+    type Diagnosis,
+    type InvalidAnswersReason,
+} from '@grek/core'
+import type { Store } from './store.ts'
 
 // 有効な設問数より十分大きい上限。巨大な配列を送られても処理しないようにする
 const MAX_ANSWERS = 100

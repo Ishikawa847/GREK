@@ -1,6 +1,6 @@
-import {describe, expect, test} from 'vitest'
-import type {Coordinate, Philosopher, PhilosopherId} from "./types.ts";
-import {distance, nearestPhilosopher} from "./distance.ts";
+import { describe, expect, test } from 'vitest'
+import type { Coordinate, Philosopher, PhilosopherId } from './types.ts'
+import { distance, nearestPhilosopher } from './distance.ts'
 
 const origin: Coordinate = { good: 0, knowledge: 0, society: 0, stance: 0 }
 

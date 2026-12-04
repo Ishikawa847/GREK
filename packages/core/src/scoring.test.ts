@@ -1,5 +1,5 @@
-import {describe, expect, test} from 'vitest'
-import type {Answer, Axis, Coordinate, Philosopher, PhilosopherId, Question} from './types.ts'
+import { describe, expect, test } from 'vitest'
+import type { Answer, Axis, Coordinate, Philosopher, PhilosopherId, Question } from './types.ts'
 import {
     diagnose,
     InvalidAnswersError,
@@ -16,10 +16,42 @@ import {
 // 軸とコードの文字は REQUIREMENTS.md 2章のもの
 
 const axes: readonly Axis[] = [
-    { id: 'good', name: '善の所在', negative: '禁欲・徳', positive: '快楽・平静', negativeCode: 'A', positiveCode: 'H', defaultPole: 'negative' },
-    { id: 'knowledge', name: '知の源泉', negative: '観想・理論', positive: '経験・実践', negativeCode: 'T', positiveCode: 'E', defaultPole: 'negative' },
-    { id: 'society', name: '社会との距離', negative: '隠遁・自足', positive: '参与・義務', negativeCode: 'L', positiveCode: 'P', defaultPole: 'positive' },
-    { id: 'stance', name: '世界への構え', negative: '秩序への信頼', positive: '懐疑・吟味', negativeCode: 'K', positiveCode: 'S', defaultPole: 'positive' },
+    {
+        id: 'good',
+        name: '善の所在',
+        negative: '禁欲・徳',
+        positive: '快楽・平静',
+        negativeCode: 'A',
+        positiveCode: 'H',
+        defaultPole: 'negative',
+    },
+    {
+        id: 'knowledge',
+        name: '知の源泉',
+        negative: '観想・理論',
+        positive: '経験・実践',
+        negativeCode: 'T',
+        positiveCode: 'E',
+        defaultPole: 'negative',
+    },
+    {
+        id: 'society',
+        name: '社会との距離',
+        negative: '隠遁・自足',
+        positive: '参与・義務',
+        negativeCode: 'L',
+        positiveCode: 'P',
+        defaultPole: 'positive',
+    },
+    {
+        id: 'stance',
+        name: '世界への構え',
+        negative: '秩序への信頼',
+        positive: '懐疑・吟味',
+        negativeCode: 'K',
+        positiveCode: 'S',
+        defaultPole: 'positive',
+    },
 ]
 
 // 各軸3問。1問目が決め手、3問目が逆転項目
@@ -67,14 +99,24 @@ describe('toValue', () => {
 describe('sumByAxis', () => {
     test('全問「とても当てはまる」で、逆転項目が正しく反転する', () => {
         // 各軸 +3 +3 -3 = +3
-        expect(sumByAxis(allAnswers(() => 3), questions)).toEqual({
+        expect(
+            sumByAxis(
+                allAnswers(() => 3),
+                questions,
+            ),
+        ).toEqual({
             sums: { good: 3, knowledge: 3, society: 3, stance: 3 },
             counts: threes,
         })
     })
 
     test('設問数 n は軸ごとの設問の数', () => {
-        expect(sumByAxis(allAnswers(() => 0), questions).counts).toEqual(threes)
+        expect(
+            sumByAxis(
+                allAnswers(() => 0),
+                questions,
+            ).counts,
+        ).toEqual(threes)
     })
 })
 
@@ -130,13 +172,23 @@ describe('toTypeCode', () => {
 describe('toPercent', () => {
     test('(S + 3n) ÷ 6n × 100 を整数に四捨五入する', () => {
         // n = 3: S = 1 → 10/18 = 55.6% → 56、S = -4 → 5/18 = 27.8% → 28
-        expect(toPercent({ good: 1, knowledge: -4, society: 0, stance: 9 }, threes))
-            .toEqual({ good: 56, knowledge: 28, society: 50, stance: 100 })
+        expect(toPercent({ good: 1, knowledge: -4, society: 0, stance: 9 }, threes)).toEqual({
+            good: 56,
+            knowledge: 28,
+            society: 50,
+            stance: 100,
+        })
     })
 
     test('全問最大で 100、最小で 0', () => {
-        const max = sumByAxis(allAnswers((q) => (q.reversed ? -3 : 3)), questions)
-        const min = sumByAxis(allAnswers((q) => (q.reversed ? 3 : -3)), questions)
+        const max = sumByAxis(
+            allAnswers((q) => (q.reversed ? -3 : 3)),
+            questions,
+        )
+        const min = sumByAxis(
+            allAnswers((q) => (q.reversed ? 3 : -3)),
+            questions,
+        )
         expect(toPercent(max.sums, max.counts)).toEqual({ good: 100, knowledge: 100, society: 100, stance: 100 })
         expect(toPercent(min.sums, min.counts)).toEqual(zeros)
     })
@@ -148,8 +200,12 @@ describe('toPercent', () => {
 
 describe('toCoordinate', () => {
     test('S ÷ n で -3〜+3 の座標にする', () => {
-        expect(toCoordinate({ good: 9, knowledge: -9, society: 3, stance: 0 }, threes))
-            .toEqual({ good: 3, knowledge: -3, society: 1, stance: 0 })
+        expect(toCoordinate({ good: 9, knowledge: -9, society: 3, stance: 0 }, threes)).toEqual({
+            good: 3,
+            knowledge: -3,
+            society: 1,
+            stance: 0,
+        })
     })
 
     test('設問のない軸は NaN にならず 0', () => {
@@ -169,19 +225,20 @@ describe('validateAnswers', () => {
     })
 
     test('同じ設問への回答が2つ以上あればエラー', () => {
-        expect(() => validateAnswers([...valid, valid[0]], questions))
-            .toThrow(expect.objectContaining({ reason: 'duplicate' }))
+        expect(() => validateAnswers([...valid, valid[0]], questions)).toThrow(
+            expect.objectContaining({ reason: 'duplicate' }),
+        )
     })
 
     test('存在しない設問の id があればエラー', () => {
-        expect(() => validateAnswers([...valid, { questionId: 'unknown', value: 0 }], questions))
-            .toThrow(expect.objectContaining({ reason: 'unknown' }))
+        expect(() => validateAnswers([...valid, { questionId: 'unknown', value: 0 }], questions)).toThrow(
+            expect.objectContaining({ reason: 'unknown' }),
+        )
     })
 
     test.each([4, -4, 1.5, Number.NaN])('値 %s は -3〜+3 の整数でないのでエラー', (value) => {
         const answers = valid.map((answer, i) => (i === 0 ? { ...answer, value } : answer))
-        expect(() => validateAnswers(answers, questions))
-            .toThrow(expect.objectContaining({ reason: 'invalid_value' }))
+        expect(() => validateAnswers(answers, questions)).toThrow(expect.objectContaining({ reason: 'invalid_value' }))
     })
 
     test('エラーには理由を持たせる', () => {
@@ -228,7 +285,12 @@ describe('diagnose', () => {
     ]
 
     test('全問「どちらでもない」で、全軸 50%・全軸が既定の極（ATPS）になる', () => {
-        const result = diagnose(allAnswers(() => 0), questions, axes, philosophers)
+        const result = diagnose(
+            allAnswers(() => 0),
+            questions,
+            axes,
+            philosophers,
+        )
         expect(result.typeCode).toBe('ATPS')
         expect(result.percents).toEqual({ good: 50, knowledge: 50, society: 50, stance: 50 })
     })

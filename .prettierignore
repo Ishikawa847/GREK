@@ -1,0 +1,11 @@
+node_modules
+package-lock.json
+dist
+.wrangler
+.open-next
+.next
+coverage
+*.tfstate
+*.tfstate.*
+# ドキュメントは対象外（コードの書式だけをそろえる）
+*.md
