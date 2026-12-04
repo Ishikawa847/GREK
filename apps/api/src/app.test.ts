@@ -1,7 +1,7 @@
 import {describe, expect, test} from 'vitest'
 import {testClient} from 'hono/testing'
 import {createApp} from './app.ts'
-import {createMemoryStore} from './store.ts'
+import {createMemoryStore, type Store} from './store.ts'
 import {QUESTIONS} from './data/questions.ts'
 import {TYPES} from './data/types.ts'
 
@@ -78,6 +78,36 @@ describe('POST /diagnoses', () => {
         const res = await postJson(setup(), [...allPositive, unknown])
         expect(res.status).toBe(400)
         expect(await res.json()).toEqual({ error: 'unknown' })
+    })
+})
+
+describe('本文の大きさ', () => {
+    test('16KB を超える本文は JSON を読む前に 413', async () => {
+        const res = await postJson(setup(), `[${' '.repeat(16 * 1024)}]`)
+        expect(res.status).toBe(413)
+        expect(await res.json()).toEqual({ error: 'payload_too_large' })
+    })
+})
+
+describe('予期しないエラー', () => {
+    test('Store が失敗したら 500 を返し、内部の情報を返さない', async () => {
+        const broken: Store = {
+            ...createMemoryStore(),
+            getQuestions: async () => {
+                throw new Error('secret connection string')
+            },
+        }
+        const res = await createApp(broken).request('/questions')
+        expect(res.status).toBe(500)
+        expect(await res.text()).toBe(JSON.stringify({ error: 'internal_error' }))
+    })
+
+    test('診断に対応するマスタがなければ 500', async () => {
+        const store = createMemoryStore()
+        const app = createApp({ ...store, getTypes: async () => [] })
+        const res = await diagnoseAndGet(app, allPositive)
+        expect(res.status).toBe(500)
+        expect(await res.json()).toEqual({ error: 'internal_error' })
     })
 })
 

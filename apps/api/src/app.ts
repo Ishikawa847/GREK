@@ -1,12 +1,15 @@
 import {Hono} from 'hono'
 import {HTTPException} from 'hono/http-exception'
+import {bodyLimit} from 'hono/body-limit'
 import {zValidator} from '@hono/zod-validator'
 import {z} from 'zod'
-import {diagnose, InvalidAnswersError, SCALE_MAX, toPercent} from '@grek/core'
+import {diagnose, InvalidAnswersError, SCALE_MAX, toPercent, type Diagnosis, type InvalidAnswersReason} from '@grek/core'
 import type {Store} from './store.ts'
 
 // 有効な設問数より十分大きい上限。巨大な配列を送られても処理しないようにする
 const MAX_ANSWERS = 100
+// 本文の大きさの上限（100件の回答でも 8KB 程度）。JSON を読む前に弾き、パースの負荷を防ぐ
+const MAX_BODY_BYTES = 16 * 1024
 
 // REQUIREMENTS.md 3.5 の形の検証。設問との突き合わせ（抜け・重複・存在しない id）は core の validateAnswers が行う
 const answersSchema = z
@@ -23,11 +26,23 @@ const idParamSchema = z.object({ id: z.uuid() })
 
 const badRequest = { error: 'invalid_request' } as const
 
+// 回答の不備は理由を返し、それ以外の例外（データの不備など）はそのまま投げて 500 にする
+const diagnoseOrReason = (...args: Parameters<typeof diagnose>): Diagnosis | { reason: InvalidAnswersReason } => {
+    try {
+        return diagnose(...args)
+    } catch (error) {
+        if (error instanceof InvalidAnswersError) return { reason: error.reason }
+        throw error
+    }
+}
+
 export const createApp = (store: Store) =>
     new Hono()
         .onError((error, c) => {
-            // 壊れた JSON など、Hono が投げる 4xx はその状態コードのまま返す
-            if (error instanceof HTTPException && error.status < 500) return c.json(badRequest, error.status)
+            // 壊れた JSON など、Hono が投げる 4xx はその状態コードのまま返す（メッセージは返さない）
+            if (error instanceof HTTPException && error.status < 500) {
+                return c.json(error.status === 400 ? badRequest : { error: 'client_error' }, error.status)
+            }
             // 内部の情報を返さない
             console.error(error)
             return c.json({ error: 'internal_error' }, 500)
@@ -39,6 +54,10 @@ export const createApp = (store: Store) =>
         })
         .post(
             '/diagnoses',
+            bodyLimit({
+                maxSize: MAX_BODY_BYTES,
+                onError: (c) => c.json({ error: 'payload_too_large' }, 413),
+            }),
             zValidator('json', answersSchema, (result, c) => {
                 if (!result.success) return c.json(badRequest, 400)
             }),
@@ -49,13 +68,8 @@ export const createApp = (store: Store) =>
                     store.getAxes(),
                     store.getPhilosophers(),
                 ])
-                let result
-                try {
-                    result = diagnose(answers, questions, axes, philosophers)
-                } catch (error) {
-                    if (error instanceof InvalidAnswersError) return c.json({ error: error.reason }, 400)
-                    throw error
-                }
+                const result = diagnoseOrReason(answers, questions, axes, philosophers)
+                if ('reason' in result) return c.json({ error: result.reason }, 400)
                 const id = crypto.randomUUID()
                 await store.saveDiagnosis({
                     id,

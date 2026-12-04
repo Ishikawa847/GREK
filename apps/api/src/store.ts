@@ -16,6 +16,7 @@ export type StoredDiagnosis = {
 
 // データの読み書き口。今はメモリ内の実装だけで、#7 で D1 の実装に差し替える
 export type Store = {
+    // 有効な設問（questions.active が真のもの）だけを、表示順に返す
     getQuestions(): Promise<readonly Question[]>;
     getAxes(): Promise<readonly Axis[]>;
     getPhilosophers(): Promise<readonly Philosopher[]>;
