@@ -1,5 +1,14 @@
-import {AXIS_IDS, type Answer, type Axis, type AxisId, type Coordinate, type Philosopher, type PhilosopherId, type Question} from './types.ts'
-import {nearestPhilosopher} from './distance.ts'
+import {
+    AXIS_IDS,
+    type Answer,
+    type Axis,
+    type AxisId,
+    type Coordinate,
+    type Philosopher,
+    type PhilosopherId,
+    type Question,
+} from './types.ts'
+import { nearestPhilosopher } from './distance.ts'
 
 // 7段階評価の片側の幅（送信値は -3〜+3）。REQUIREMENTS.md 3.1
 export const SCALE_MAX = 3
@@ -22,19 +31,18 @@ export class InvalidAnswersError extends Error {
 }
 
 export type Diagnosis = {
-    typeCode: string;
-    sums: AxisRecord;
-    counts: AxisRecord;
-    percents: AxisRecord;
-    coordinate: Coordinate;
-    philosopherId: PhilosopherId;
+    typeCode: string
+    sums: AxisRecord
+    counts: AxisRecord
+    percents: AxisRecord
+    coordinate: Coordinate
+    philosopherId: PhilosopherId
 }
 
 const emptyRecord = (): AxisRecord => ({ good: 0, knowledge: 0, society: 0, stance: 0 })
 
 // 送信値 r を換算値にする。逆転項目は符号を反転する（0 は -0 にしない）
-export const toValue = (raw: number, reversed: boolean): number =>
-    reversed && raw !== 0 ? -raw : raw
+export const toValue = (raw: number, reversed: boolean): number => (reversed && raw !== 0 ? -raw : raw)
 
 // REQUIREMENTS.md 3.5。questions は有効な設問だけを渡す
 export const validateAnswers = (answers: readonly Answer[], questions: readonly Question[]): void => {

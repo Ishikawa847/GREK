@@ -1,9 +1,9 @@
-import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest'
-import {testClient} from 'hono/testing'
-import {createApp} from './app.ts'
-import {createMemoryStore, type Store} from './store.ts'
-import {QUESTIONS} from './data/questions.ts'
-import {TYPES} from './data/types.ts'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { testClient } from 'hono/testing'
+import { createApp } from './app.ts'
+import { createMemoryStore, type Store } from './store.ts'
+import { QUESTIONS } from './data/questions.ts'
+import { TYPES } from './data/types.ts'
 
 const setup = () => createApp(createMemoryStore())
 
@@ -171,8 +171,8 @@ describe('GET /stats', () => {
         await postJson(app, allPositive)
         await postJson(app, neutral)
         const body = (await (await app.request('/stats')).json()) as {
-            total: number;
-            types: { code: string; count: number; ratio: number }[];
+            total: number
+            types: { code: string; count: number; ratio: number }[]
         }
         expect(body.total).toBe(3)
         expect(body.types).toHaveLength(16)
