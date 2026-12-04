@@ -97,16 +97,18 @@ API の入口で Zod で検証し、計算関数でも同じ条件を守る。
 - 座標 S/n が -3〜+3 に収まり、v1 の哲学者座標と距離を比べられる
 - 3.5 の各条件でエラーになる
 
-### 3.7 core に置く関数（案。名前は手順3で確定）
+### 3.7 core に置く関数
 
 ```
-toValue(raw, reversed)            → -3〜+3
-sumByAxis(answers, questions)     → { sums: Record<AxisId, number>, counts: Record<AxisId, number> }
-toTypeCode(sums, answers, questions) → "AEPK" など
-toPercent(sums, counts)           → Record<AxisId, 0〜100>
-toCoordinate(sums, counts)        → Coordinate（-3〜3）
-nearestPhilosopher(coord, list)   → PhilosopherId   ← v1 から流用
-diagnose(answers, questions, philosophers) → 上をまとめた結果
+toValue(raw, reversed)                              → -3〜+3
+validateAnswers(answers, questions)                 → 3.5 に違反すれば InvalidAnswersError（reason つき）
+validateDefinitions(questions, axes, philosophers)  → 各軸の決め手がちょうど1問、軸の定義と哲学者があること
+sumByAxis(answers, questions)                       → { sums: Record<AxisId, number>, counts: Record<AxisId, number> }
+toTypeCode(sums, answers, questions, axes)          → "AEPK" など
+toPercent(sums, counts)                             → Record<AxisId, 0〜100>
+toCoordinate(sums, counts)                          → Coordinate（-3〜3）
+nearestPhilosopher(coord, list)                     → PhilosopherId   ← v1 から流用
+diagnose(answers, questions, axes, philosophers)    → 上をまとめた結果
 ```
 
 ---
