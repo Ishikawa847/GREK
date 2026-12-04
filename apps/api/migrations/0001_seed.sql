@@ -51,18 +51,42 @@ INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `ima
 --> statement-breakpoint
 INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('zeno', 'ゼノン（キティオン）', 'ストア派', '理性に従って生きることを善とするストア派の祖', '自然（理性）に従って生きよ', 'zeno', -2, 0, 2, -3, 6);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e01', 'good', '（仮）楽しいと感じることを優先して生きたい', 0, 1, 1, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('96784649-fe53-4cd9-b353-3f0d01a5484f', 'good', '人生でいちばん大切なのは、心穏やかに楽しく過ごすことだと思う', 0, 1, 1, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e02', 'good', '（仮）欲は意識して抑えるべきだと思う', 1, 0, 2, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('4d20c17f-6ecd-40f8-8e85-2fb6eb1c0f00', 'knowledge', '理屈を学ぶより、実際にやってみて覚えるほうが身につく', 0, 1, 2, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e03', 'knowledge', '（仮）理屈より、実際にやってみて覚える方だ', 0, 1, 3, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('8bc4446f-496b-4aae-9d28-823f0e1e0769', 'society', '社会の中で自分の役割を果たすことに、生きがいを感じる', 0, 1, 3, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e04', 'knowledge', '（仮）まず原理を理解してから取りかかりたい', 1, 0, 4, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('19334a64-5a73-4ea3-915d-87ab82e5b838', 'stance', 'みんなが当たり前だと思っていることも、本当にそうか疑ってみたくなる', 0, 1, 4, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e05', 'society', '（仮）社会のために役割を果たすことに意味を感じる', 0, 1, 5, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('434f9680-8102-44bc-8fbc-affd048c7f33', 'good', '欲しいものがあっても、自分で決めた我慢は守り通したい', 1, 0, 5, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e06', 'society', '（仮）親しい人と静かに暮らせれば十分だ', 1, 0, 6, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('e7e84004-2d87-4d03-8954-d39d899839fe', 'knowledge', '人から聞いた話より、自分で体験したことのほうが信頼できる', 0, 0, 6, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e07', 'stance', '（仮）当たり前とされていることも疑ってみたくなる', 0, 1, 7, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('50c049bb-2d37-47c0-b8cf-8bd89c8440b2', 'society', '気の合う少数の人と静かに暮らせれば、それで十分だ', 1, 0, 7, 1);
 --> statement-breakpoint
-INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e08', 'stance', '（仮）世の中は決まった理にかなって動いていると思う', 1, 0, 8, 1);
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('37284446-1b0b-4c69-a74b-73bb475741ef', 'stance', '世の中の出来事は、おおむね筋道や決まりに沿って動いていると思う', 1, 0, 8, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('ed85a496-2da5-4a33-9198-118d6c4a31dc', 'good', 'おいしいものや心地よいものは、遠慮せずに楽しんでいいと思う', 0, 0, 9, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('65ba73b3-c9ca-4111-88f3-d414f74643eb', 'knowledge', '新しいことは、まず原理や仕組みを理解してから取りかかりたい', 1, 0, 10, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('5a8cf0e4-97a0-4588-ad7f-8780cadfa2d2', 'society', '地域や職場で頼まれた役目は、できるだけ引き受けたい', 0, 0, 11, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('5dd958ca-07fb-40fd-a235-60d9c7ff51f9', 'stance', 'ある考えを聞いたら、まず反対の立場から考えてみる', 0, 0, 12, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('94df5687-327a-41b7-bced-03f304f1a52f', 'good', 'つらい思いをしてまで立派になるより、気楽に暮らしたい', 0, 0, 13, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('53a4b019-388b-4dff-bb48-087febf58aaa', 'knowledge', '理屈を考えるより、たくさんの実例を集めたほうが正しい答えに近づける', 0, 0, 14, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('ac71b609-66fa-4f02-888a-39822dcdf264', 'society', '社会の課題は、自分も関わって良くしていく責任があると思う', 0, 0, 15, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('dd56164d-0876-4967-a822-525001140d85', 'stance', '偶然に見える出来事にも、後から見れば筋の通った理由があると思う', 1, 0, 16, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('82d78f8a-e68c-4a18-977f-f3434fafe0bf', 'good', '得をしなくても、正しいと思うほうを選びたい', 1, 0, 17, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('9db1c48d-2c92-418a-a89a-915429c16000', 'knowledge', '見たり試したりしなくても、じっくり考えれば分かることは多い', 1, 0, 18, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('19f410d0-e32e-49a1-9d92-d96f080ed90e', 'society', 'ひとりで過ごす時間があれば、人づきあいは多くなくてよい', 1, 0, 19, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('bc07666b-5a67-417f-aa19-f9e8ec08d7f3', 'stance', '「確かだ」と言い切れることは、ほとんどないと思う', 0, 0, 20, 1);
