@@ -1,4 +1,4 @@
-import {describe, expect, test} from 'vitest'
+import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest'
 import {testClient} from 'hono/testing'
 import {createApp} from './app.ts'
 import {createMemoryStore, type Store} from './store.ts'
@@ -87,9 +87,26 @@ describe('本文の大きさ', () => {
         expect(res.status).toBe(413)
         expect(await res.json()).toEqual({ error: 'payload_too_large' })
     })
+
+    test('ちょうど 16KB の本文は制限を通り、形の検証に進む', async () => {
+        const body = `[${' '.repeat(16 * 1024 - 2)}]`
+        expect(new TextEncoder().encode(body).length).toBe(16 * 1024)
+        const res = await postJson(setup(), body)
+        // 空の配列なので形の検証で 400 になる（413 ではない）
+        expect(res.status).toBe(400)
+        expect(await res.json()).toEqual({ error: 'invalid_request' })
+    })
 })
 
 describe('予期しないエラー', () => {
+    // 500 の経路で出るエラーログをテストの出力に出さない
+    beforeEach(() => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+    })
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
     test('Store が失敗したら 500 を返し、内部の情報を返さない', async () => {
         const broken: Store = {
             ...createMemoryStore(),
