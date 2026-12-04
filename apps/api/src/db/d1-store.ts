@@ -91,6 +91,7 @@ export const createD1Store = (d1: D1Database): Store => {
                 .select({ questionId: schema.diagnosisAnswers.questionId, value: schema.diagnosisAnswers.value })
                 .from(schema.diagnosisAnswers)
                 .where(eq(schema.diagnosisAnswers.diagnosisId, id))
+                .orderBy(asc(schema.diagnosisAnswers.questionId))
             return {
                 id: row.id,
                 typeCode: row.typeCode,

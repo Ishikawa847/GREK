@@ -79,6 +79,14 @@ describe('createD1Store', () => {
         await env.DB.prepare('DELETE FROM questions WHERE id = ?').bind(id).run()
     })
 
+    test('回答の値が -3〜+3 の外なら DB が拒否する', async () => {
+        const store = createD1Store(env.DB)
+        const id = '77777777-7777-4777-8777-777777777777'
+        const broken = { ...sampleDiagnosis(id), answers: [{ questionId: QUESTIONS[0].id, value: 4 }] }
+        await expect(store.saveDiagnosis(broken)).rejects.toThrow(/CHECK/)
+        expect(await store.getDiagnosis(id)).toBeUndefined()
+    })
+
     test('存在しない id は undefined', async () => {
         expect(await createD1Store(env.DB).getDiagnosis('22222222-2222-4222-8222-222222222222')).toBeUndefined()
     })
