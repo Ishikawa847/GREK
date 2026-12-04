@@ -1,0 +1,18 @@
+{
+    "$schema": "../../node_modules/wrangler/config-schema.json",
+    "name": "grek-api",
+    "main": "src/worker.ts",
+    "compatibility_date": "2026-12-01",
+    // 公開 URL は付けない（web から Service Binding で呼ぶ。REQUIREMENTS.md 5章）
+    "workers_dev": false,
+    "preview_urls": false,
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "grek",
+            // 本番の D1 は #12 で OpenTofu で作り、その id に置き換える。ローカルでは使われない
+            "database_id": "00000000-0000-0000-0000-000000000000",
+            "migrations_dir": "migrations",
+        },
+    ],
+}

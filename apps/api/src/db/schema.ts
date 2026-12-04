@@ -1,0 +1,96 @@
+import { sql } from 'drizzle-orm'
+import { check, index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+
+// REQUIREMENTS.md 6章。列名は snake_case、TypeScript 側は camelCase
+
+export const axes = sqliteTable(
+    'axes',
+    {
+        id: text('id').primaryKey(),
+        name: text('name').notNull(),
+        negativeLabel: text('negative_label').notNull(),
+        positiveLabel: text('positive_label').notNull(),
+        negativeCode: text('negative_code').notNull(),
+        positiveCode: text('positive_code').notNull(),
+        defaultPole: text('default_pole', { enum: ['negative', 'positive'] }).notNull(),
+        sortOrder: integer('sort_order').notNull(),
+    },
+    (table) => [check('axes_default_pole', sql`${table.defaultPole} in ('negative', 'positive')`)],
+)
+
+export const questions = sqliteTable(
+    'questions',
+    {
+        id: text('id').primaryKey(),
+        axisId: text('axis_id')
+            .notNull()
+            .references(() => axes.id),
+        text: text('text').notNull(),
+        reversed: integer('reversed', { mode: 'boolean' }).notNull(),
+        isTiebreaker: integer('is_tiebreaker', { mode: 'boolean' }).notNull(),
+        sortOrder: integer('sort_order').notNull(),
+        active: integer('active', { mode: 'boolean' }).notNull().default(true),
+    },
+    (table) => [index('questions_active_sort').on(table.active, table.sortOrder)],
+)
+
+export const types = sqliteTable('types', {
+    code: text('code').primaryKey(),
+    name: text('name').notNull(),
+    description: text('description').notNull(),
+})
+
+export const philosophers = sqliteTable('philosophers', {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    school: text('school'),
+    description: text('description').notNull(),
+    quote: text('quote').notNull(),
+    imageKey: text('image_key').notNull(),
+    coordGood: integer('coord_good').notNull(),
+    coordKnowledge: integer('coord_knowledge').notNull(),
+    coordSociety: integer('coord_society').notNull(),
+    coordStance: integer('coord_stance').notNull(),
+    // 距離が同じときは定義順で先の人物にする（v1 と同じ）ため、順序を持つ
+    sortOrder: integer('sort_order').notNull(),
+})
+
+export const diagnoses = sqliteTable(
+    'diagnoses',
+    {
+        id: text('id').primaryKey(),
+        typeCode: text('type_code')
+            .notNull()
+            .references(() => types.code),
+        sumGood: integer('sum_good').notNull(),
+        sumKnowledge: integer('sum_knowledge').notNull(),
+        sumSociety: integer('sum_society').notNull(),
+        sumStance: integer('sum_stance').notNull(),
+        countGood: integer('count_good').notNull(),
+        countKnowledge: integer('count_knowledge').notNull(),
+        countSociety: integer('count_society').notNull(),
+        countStance: integer('count_stance').notNull(),
+        philosopherId: text('philosopher_id')
+            .notNull()
+            .references(() => philosophers.id),
+        createdAt: text('created_at').notNull(),
+    },
+    (table) => [index('diagnoses_type_code').on(table.typeCode)],
+)
+
+export const diagnosisAnswers = sqliteTable(
+    'diagnosis_answers',
+    {
+        diagnosisId: text('diagnosis_id')
+            .notNull()
+            .references(() => diagnoses.id),
+        questionId: text('question_id')
+            .notNull()
+            .references(() => questions.id),
+        value: integer('value').notNull(),
+    },
+    (table) => [
+        primaryKey({ columns: [table.diagnosisId, table.questionId] }),
+        check('diagnosis_answers_value', sql`${table.value} between -3 and 3`),
+    ],
+)

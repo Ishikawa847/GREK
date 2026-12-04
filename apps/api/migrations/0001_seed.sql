@@ -1,0 +1,68 @@
+-- 生成物。編集しないこと（src/db/seed.ts から npm run db:seed -w @grek/api で作る）
+INSERT INTO `axes` (`id`, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order`) VALUES ('good', '善の所在', '禁欲・徳', '快楽・平静', 'A', 'H', 'negative', 1);
+--> statement-breakpoint
+INSERT INTO `axes` (`id`, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order`) VALUES ('knowledge', '知の源泉', '観想・理論', '経験・実践', 'T', 'E', 'negative', 2);
+--> statement-breakpoint
+INSERT INTO `axes` (`id`, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order`) VALUES ('society', '社会との距離', '隠遁・自足', '参与・義務', 'L', 'P', 'positive', 3);
+--> statement-breakpoint
+INSERT INTO `axes` (`id`, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order`) VALUES ('stance', '世界への構え', '秩序への信頼', '懐疑・吟味', 'K', 'S', 'positive', 4);
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('ATLK', '星辰の観想者', '欲を抑え、ひとり静かに世界の理を思索する。宇宙には秩序があると信じ、それを理解することを徳とする');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('ATLS', '沈黙の探究者', '欲を抑えて独りで考え抜くが、答えを急がない。確かに見えるものほど疑ってかかる');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('ATPK', '理想国家の設計者', '正しい理念を頭で描き、それに沿って社会を形づくろうとする。秩序と徳を重んじる');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('ATPS', '広場の問答家', '人々の中に入り、問いを投げかけて当たり前を揺さぶる。原理を求めつつ、安易な答えは信じない');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('AELK', '山野の修行者', '経験から学んだ節度ある暮らしを、ひとりで淡々と守る。自然の決まりに身を委ねる');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('AELS', '樽に住む自由人', '慣習や持ち物を捨て、実地で確かめたものだけを信じる。世間の常識を笑い飛ばす');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('AEPK', '柱廊の守り手', '務めを果たすことを徳とし、現場で役割を担う。世界は理にかなって動いていると信じる');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('AEPS', '現場の批評家', '社会に関わりながら、経験をもとに制度や慣習を吟味し続ける。正しさのためなら耳の痛いことも言う');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HTLK', '書斎の楽天家', '静かな思索そのものを楽しみとし、世界の調和に安らぎを見いだす');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HTLS', '夢想する懐疑家', 'ひとりで考えることを楽しみつつ、どんな説にも距離を置く。判断を保留して心の平静を保つ');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HTPK', '饗宴の語り手', '人と語らい、美しい理念を分かち合うことに喜びを感じる。調和のとれた社会を思い描く');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HTPS', '談論の遊び手', '議論そのものを楽しむ。人の集まる場で、常識をひっくり返す問いを投げて面白がる');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HELK', '庭園の友', '親しい人との穏やかな日々を何より大切にする。経験に学び、余計な欲や不安から離れて暮らす');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HELS', '気ままな旅人', '自分の目で見て楽しいものを選び、しがらみからは距離を置く。決まりごとより実感を信じる');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HEPK', '学園の実務家', '観察と経験から物事を体系立て、社会の中で役立てる。よく生きることを人々と共に楽しむ');
+--> statement-breakpoint
+INSERT INTO `types` (`code`, `name`, `description`) VALUES ('HEPS', '市場の実験家', '人と関わりながら、試して確かめることを楽しむ。うまくいかなければやり方ごと変える');
+--> statement-breakpoint
+INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('socrates', 'ソクラテス', NULL, '無知の知を自覚し、問答によって吟味し続けた哲学者', '単に生きることではなく、善く生きることが大切である', 'socrates', -1, 0, 1, 3, 1);
+--> statement-breakpoint
+INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('plato', 'プラトン', 'アカデメイア派', 'イデアを善とするプラトン学派の祖', '自分自身に打ち勝つことは、最高で、最も崇高な勝利である', 'plato', -2, -3, 1, -1, 2);
+--> statement-breakpoint
+INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('aristotle', 'アリストテレス', '逍遙学派', '観察と経験をもとに学問を体系化した逍遙学派の祖', 'プラトンは私の友である。しかし、彼よりも真実を私は友とする', 'aristotle', 0, 3, 3, -1, 3);
+--> statement-breakpoint
+INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('diogenes', 'ディオゲネス', 'キュニコス派', '慣習を捨て、自然に従う簡素な生き方を実践したキュニコス派の哲学者', 'そこに立たれると日が当たらないから、どいてくれ', 'diogenes', -3, 1, -2, 2, 4);
+--> statement-breakpoint
+INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('epicurus', 'エピクロス', 'エピクロス派', '心の平穏を善とする学派の祖', '私にパンと水さえあれば、ゼウスと幸福を競うことができる', 'epicurus', 3, 1, -3, -1, 5);
+--> statement-breakpoint
+INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('zeno', 'ゼノン（キティオン）', 'ストア派', '理性に従って生きることを善とするストア派の祖', '自然（理性）に従って生きよ', 'zeno', -2, 0, 2, -3, 6);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e01', 'good', '（仮）楽しいと感じることを優先して生きたい', 0, 1, 1, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e02', 'good', '（仮）欲は意識して抑えるべきだと思う', 1, 0, 2, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e03', 'knowledge', '（仮）理屈より、実際にやってみて覚える方だ', 0, 1, 3, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e04', 'knowledge', '（仮）まず原理を理解してから取りかかりたい', 1, 0, 4, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e05', 'society', '（仮）社会のために役割を果たすことに意味を感じる', 0, 1, 5, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e06', 'society', '（仮）親しい人と静かに暮らせれば十分だ', 1, 0, 6, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e07', 'stance', '（仮）当たり前とされていることも疑ってみたくなる', 0, 1, 7, 1);
+--> statement-breakpoint
+INSERT INTO `questions` (`id`, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active`) VALUES ('6f1c2a4e-0b1d-4c3a-9e2f-1a2b3c4d5e08', 'stance', '（仮）世の中は決まった理にかなって動いていると思う', 1, 0, 8, 1);
