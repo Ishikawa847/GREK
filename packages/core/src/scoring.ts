@@ -51,6 +51,22 @@ export const validateAnswers = (answers: readonly Answer[], questions: readonly 
     if (missing) throw new InvalidAnswersError('missing', missing.id)
 }
 
+// 判定の前提（データの不備）を確かめる。回答の検証とは別で、違反は利用者の入力ではなく設定の誤り
+export const validateDefinitions = (
+    questions: readonly Question[],
+    axes: readonly Axis[],
+    philosophers: readonly Philosopher[],
+): void => {
+    for (const axisId of AXIS_IDS) {
+        if (!axes.some((axis) => axis.id === axisId)) throw new Error(`axis not found: ${axisId}`)
+        const tiebreakers = questions.filter((question) => question.axis === axisId && question.isTiebreaker)
+        if (tiebreakers.length !== 1) {
+            throw new Error(`axis ${axisId} must have exactly one tiebreaker question (found ${tiebreakers.length})`)
+        }
+    }
+    if (philosophers.length === 0) throw new Error('philosophers must not be empty')
+}
+
 // 軸ごとの合計 S と設問数 n。回答は validateAnswers を通したものを渡す
 export const sumByAxis = (answers: readonly Answer[], questions: readonly Question[]) => {
     const byId = new Map(questions.map((question) => [question.id, question]))
@@ -104,13 +120,14 @@ export const toCoordinate = (sums: AxisRecord, counts: AxisRecord): Coordinate =
     return result
 }
 
-// 回答の検証 → 合計 → タイプコード・%・座標・近い哲学者
+// 前提と回答の検証 → 合計 → タイプコード・%・座標・近い哲学者
 export const diagnose = (
     answers: readonly Answer[],
     questions: readonly Question[],
     axes: readonly Axis[],
     philosophers: readonly Philosopher[],
 ): Diagnosis => {
+    validateDefinitions(questions, axes, philosophers)
     validateAnswers(answers, questions)
     const { sums, counts } = sumByAxis(answers, questions)
     const coordinate = toCoordinate(sums, counts)

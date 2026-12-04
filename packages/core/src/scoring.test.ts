@@ -9,6 +9,7 @@ import {
     toTypeCode,
     toValue,
     validateAnswers,
+    validateDefinitions,
 } from './scoring.ts'
 
 // 実データに依存させず、ダミーの設問・哲学者でロジックだけを確認する
@@ -168,17 +169,19 @@ describe('validateAnswers', () => {
     })
 
     test('同じ設問への回答が2つ以上あればエラー', () => {
-        expect(() => validateAnswers([...valid, valid[0]], questions)).toThrow(InvalidAnswersError)
+        expect(() => validateAnswers([...valid, valid[0]], questions))
+            .toThrow(expect.objectContaining({ reason: 'duplicate' }))
     })
 
     test('存在しない設問の id があればエラー', () => {
         expect(() => validateAnswers([...valid, { questionId: 'unknown', value: 0 }], questions))
-            .toThrow(InvalidAnswersError)
+            .toThrow(expect.objectContaining({ reason: 'unknown' }))
     })
 
     test.each([4, -4, 1.5, Number.NaN])('値 %s は -3〜+3 の整数でないのでエラー', (value) => {
         const answers = valid.map((answer, i) => (i === 0 ? { ...answer, value } : answer))
-        expect(() => validateAnswers(answers, questions)).toThrow(InvalidAnswersError)
+        expect(() => validateAnswers(answers, questions))
+            .toThrow(expect.objectContaining({ reason: 'invalid_value' }))
     })
 
     test('エラーには理由を持たせる', () => {
@@ -189,6 +192,32 @@ describe('validateAnswers', () => {
             expect(error).toBeInstanceOf(InvalidAnswersError)
             expect((error as InvalidAnswersError).reason).toBe('missing')
         }
+    })
+})
+
+describe('validateDefinitions', () => {
+    const philosophers = [philosopher('zeno', {})]
+
+    test('正しい定義ならエラーにしない', () => {
+        expect(() => validateDefinitions(questions, axes, philosophers)).not.toThrow()
+    })
+
+    test('決め手の設問がない軸があればエラー', () => {
+        const noTiebreaker = questions.map((q) => (q.id === 'good-1' ? { ...q, isTiebreaker: false } : q))
+        expect(() => validateDefinitions(noTiebreaker, axes, philosophers)).toThrow(/good/)
+    })
+
+    test('決め手の設問が2問以上ある軸があればエラー', () => {
+        const twoTiebreakers = questions.map((q) => (q.id === 'stance-2' ? { ...q, isTiebreaker: true } : q))
+        expect(() => validateDefinitions(twoTiebreakers, axes, philosophers)).toThrow(/stance/)
+    })
+
+    test('軸の定義が欠けていればエラー', () => {
+        expect(() => validateDefinitions(questions, axes.slice(1), philosophers)).toThrow(/good/)
+    })
+
+    test('哲学者が空ならエラー', () => {
+        expect(() => validateDefinitions(questions, axes, [])).toThrow(/philosophers/)
     })
 })
 
