@@ -1,0 +1,114 @@
+import {Hono} from 'hono'
+import {HTTPException} from 'hono/http-exception'
+import {zValidator} from '@hono/zod-validator'
+import {z} from 'zod'
+import {diagnose, InvalidAnswersError, SCALE_MAX, toPercent} from '@grek/core'
+import type {Store} from './store.ts'
+
+// 有効な設問数より十分大きい上限。巨大な配列を送られても処理しないようにする
+const MAX_ANSWERS = 100
+
+// REQUIREMENTS.md 3.5 の形の検証。設問との突き合わせ（抜け・重複・存在しない id）は core の validateAnswers が行う
+const answersSchema = z
+    .array(
+        z.strictObject({
+            questionId: z.uuid(),
+            value: z.number().int().min(-SCALE_MAX).max(SCALE_MAX),
+        }),
+    )
+    .min(1)
+    .max(MAX_ANSWERS)
+
+const idParamSchema = z.object({ id: z.uuid() })
+
+const badRequest = { error: 'invalid_request' } as const
+
+export const createApp = (store: Store) =>
+    new Hono()
+        .onError((error, c) => {
+            // 壊れた JSON など、Hono が投げる 4xx はその状態コードのまま返す
+            if (error instanceof HTTPException && error.status < 500) return c.json(badRequest, error.status)
+            // 内部の情報を返さない
+            console.error(error)
+            return c.json({ error: 'internal_error' }, 500)
+        })
+        .get('/questions', async (c) => {
+            const questions = await store.getQuestions()
+            // 軸・逆転・決め手は返さない
+            return c.json(questions.map(({ id, text }) => ({ id, text })))
+        })
+        .post(
+            '/diagnoses',
+            zValidator('json', answersSchema, (result, c) => {
+                if (!result.success) return c.json(badRequest, 400)
+            }),
+            async (c) => {
+                const answers = c.req.valid('json')
+                const [questions, axes, philosophers] = await Promise.all([
+                    store.getQuestions(),
+                    store.getAxes(),
+                    store.getPhilosophers(),
+                ])
+                let result
+                try {
+                    result = diagnose(answers, questions, axes, philosophers)
+                } catch (error) {
+                    if (error instanceof InvalidAnswersError) return c.json({ error: error.reason }, 400)
+                    throw error
+                }
+                const id = crypto.randomUUID()
+                await store.saveDiagnosis({
+                    id,
+                    typeCode: result.typeCode,
+                    sums: result.sums,
+                    counts: result.counts,
+                    philosopherId: result.philosopherId,
+                    answers,
+                    createdAt: new Date().toISOString(),
+                })
+                return c.json({ id }, 201)
+            },
+        )
+        .get(
+            '/diagnoses/:id',
+            zValidator('param', idParamSchema, (result, c) => {
+                if (!result.success) return c.json({ error: 'not_found' }, 404)
+            }),
+            async (c) => {
+                const { id } = c.req.valid('param')
+                const diagnosis = await store.getDiagnosis(id)
+                if (!diagnosis) return c.json({ error: 'not_found' }, 404)
+                const [types, philosophers] = await Promise.all([store.getTypes(), store.getPhilosophers()])
+                const type = types.find((candidate) => candidate.code === diagnosis.typeCode)
+                const philosopher = philosophers.find((candidate) => candidate.id === diagnosis.philosopherId)
+                if (!type || !philosopher) throw new Error(`master data not found for diagnosis ${id}`)
+                return c.json({
+                    id: diagnosis.id,
+                    type: { code: type.code, name: type.name, description: type.description },
+                    percents: toPercent(diagnosis.sums, diagnosis.counts),
+                    philosopher: {
+                        id: philosopher.id,
+                        name: philosopher.name,
+                        school: philosopher.school ?? null,
+                        description: philosopher.description,
+                        quote: philosopher.quote,
+                        imageKey: philosopher.image,
+                    },
+                    createdAt: diagnosis.createdAt,
+                })
+            },
+        )
+        .get('/stats', async (c) => {
+            const [types, counts] = await Promise.all([store.getTypes(), store.countByType()])
+            const total = [...counts.values()].reduce((sum, count) => sum + count, 0)
+            return c.json({
+                total,
+                types: types.map(({ code }) => {
+                    const count = counts.get(code) ?? 0
+                    return { code, count, ratio: total === 0 ? 0 : count / total }
+                }),
+            })
+        })
+
+// web から Hono RPC（hc）で型付きで呼ぶための型
+export type AppType = ReturnType<typeof createApp>
