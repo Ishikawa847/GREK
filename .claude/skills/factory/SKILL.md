@@ -25,6 +25,11 @@ allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git b
 1. URL が `https://github.com/Ishikawa847/GREK/issues/<番号>` の形か確かめる。違うリポジトリなら止めて報告する
 2. `gh issue view <URL> --json number,title,body,labels,state,comments` で読む。閉じている issue なら止めて報告する
 3. 目的と完了条件を1〜3行で言い直す。読み取れない、`REQUIREMENTS.md` と食い違う、範囲を超える変更が要る場合は、ここで止めて何が足りないかを報告する
+4. マイグレーション（`apps/api/migrations`）が要るかを確かめる。要るなら `CLAUDE.md`「マイグレーションを伴う変更」に従う
+   - main の `apps/api/src/db/schema.ts` と `apps/api/migrations` を読み、issue が必要とするテーブル・列・seed がもう main にあるかを確かめる
+   - マイグレーションだけで完了する: そのまま進める。PR 本文は `Closes #<番号>` にする
+   - マイグレーションとコードの両方が要り、main にまだない: この回はマイグレーションの PR だけを作り、Step 9 で止める。PR 本文は `Refs #<番号>` にする
+   - マイグレーションとコードの両方が要り、main にもうある（マイグレーションの PR のマージ後に呼ばれた）: コードの PR だけを作る。PR 本文は `Closes #<番号>` にする
 
 ### Step 2: ブランチ
 
@@ -61,10 +66,12 @@ npm test
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
+本文の1行目は `Closes #<番号>` か `Refs #<番号>` のどちらか1つだけにする。`Refs` にするのは、コードの PR が後に続くマイグレーションの PR だけ（Step 1 の 4）。`Closes` が残ると、その PR のマージで issue が閉じる。
+
 ```bash
 git push -u origin <ブランチ名>
 gh pr create --base main --head <ブランチ名> --title "<コミットの要約>" --body-file - <<'EOF'
-Closes #<番号>
+<Closes または Refs> #<番号>
 
 ## 概要
 
@@ -139,3 +146,4 @@ gh pr merge <番号> --auto --squash
 - レビューの回数、直さなかった imo・nits
 - 自動マージを予約したか。しなかった場合はその理由（高、must が残った、ブランチ保護がない など）
 - issue の範囲外で気づいたこと
+- マイグレーションの PR で、コードの PR が後に続くとき: そのことと、マージ後に `/factory <issue の URL>` をもう一度呼べばコードの PR を作ること
