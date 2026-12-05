@@ -98,9 +98,10 @@ h2 {
 .circle {
     position: relative;
     display: flex;
+    flex: 0 1 44px;
     align-items: center;
     justify-content: center;
-    width: 44px;
+    min-width: 0;
     height: 44px;
     cursor: pointer;
 }
@@ -114,17 +115,21 @@ h2 {
 }
 
 .circle-mark {
+    --mark-color: var(--accent);
     display: block;
-    border: 2px solid var(--accent);
+    flex: none;
+    border: 2px solid var(--mark-color);
     border-radius: 50%;
     background: var(--card);
-    transition: background 0.15s;
+    transition:
+        background 0.15s,
+        box-shadow 0.15s;
 }
 
 .circle-mark.size-0 {
+    --mark-color: var(--muted);
     width: 22px;
     height: 22px;
-    border-color: var(--muted);
 }
 
 .circle-mark.size-1 {
@@ -142,16 +147,18 @@ h2 {
     height: 42px;
 }
 
-.circle:hover .circle-mark {
-    background: var(--line);
+@media (hover: hover) {
+    .circle:hover .circle-mark {
+        background: var(--line);
+    }
 }
 
+/* 選んだ円は塗りつぶし、外側に輪を足して、色だけに頼らずに分かるようにする */
 .circle input:checked + .circle-mark {
-    background: var(--accent);
-}
-
-.circle input:checked + .circle-mark.size-0 {
-    background: var(--muted);
+    background: var(--mark-color);
+    box-shadow:
+        0 0 0 2px var(--card),
+        0 0 0 4px var(--mark-color);
 }
 
 .circle input:focus-visible + .circle-mark {
@@ -178,6 +185,27 @@ h2 {
     .circles {
         grid-column: 1 / -1;
         grid-row: 2;
+    }
+
+    /* 320px 幅でも7つが重ならない大きさにする */
+    .circle-mark.size-0 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .circle-mark.size-1 {
+        width: 22px;
+        height: 22px;
+    }
+
+    .circle-mark.size-2 {
+        width: 26px;
+        height: 26px;
+    }
+
+    .circle-mark.size-3 {
+        width: 30px;
+        height: 30px;
     }
 }
 

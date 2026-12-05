@@ -9,13 +9,15 @@ export const CHOICES = [
     { value: 3, label: 'とても当てはまる' },
 ] as const
 
-export type Choice = (typeof CHOICES)[number]
+type Choice = (typeof CHOICES)[number]
 
 // 画面での並び。左が「とても当てはまる」、右が「全く当てはまらない」
 export const SCALE: readonly Choice[] = [...CHOICES].reverse()
 
-// 円の大きさの段階（0〜3）。中央がいちばん小さく、両端ほど大きい
-export const circleSize = (value: number): number => Math.abs(value)
+export type CircleSize = 0 | 1 | 2 | 3
+
+// 円の大きさの段階（0〜3）。中央がいちばん小さく、両端ほど大きい。CSS の size-0〜size-3 に対応する
+export const circleSize = (value: Choice['value']): CircleSize => Math.abs(value) as CircleSize
 
 export type Values = Readonly<Record<string, number>>
 
