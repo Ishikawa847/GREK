@@ -1,9 +1,8 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, test } from 'vitest'
 
-// 本番の D1 に適用したマイグレーション。wrangler はファイル名で適用済みかを判断するので、書き換えても本番には届かず、
-// 手元・テストと本番の DB が食い違う。適用したものは書き換えず、データの変更は新しい番号のマイグレーションで行う（REQUIREMENTS.md 6章）
-// 本番に新しいマイグレーションを適用したら、ここに名前と内容のハッシュを足す
+// 本番の D1 に適用したマイグレーション。書き換えても本番には届かず食い違うので、書き換えない（REQUIREMENTS.md 6章）
+// 本番に新しく適用したら名前とハッシュを足す。ハッシュは env.TEST_MIGRATIONS の queries を '\n' で連結した SHA-256
 const APPLIED_TO_PRODUCTION: Record<string, string> = {
     '0000_init.sql': '6f57b4c45dae52dc8c0356835c1f4c9b91d2071516e1dd271e4195f4feead9bf',
     '0001_seed.sql': 'bbc41c0cae7d5033ede8271330f81ba400e1a8a826bbe1718f1314792211b41b',
