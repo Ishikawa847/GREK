@@ -150,7 +150,7 @@ diagnose(answers, questions, axes, philosophers)    → 上をまとめた結果
 | DB | Cloudflare D1。DB アクセスは Drizzle（`drizzle-orm/d1`）。マイグレーションは `drizzle-kit` でスキーマから生成し、`wrangler d1 migrations` で適用する |
 | infra | OpenTofu。v1 の `infra/encryption.tf`（state の暗号化）を流用する。OpenTofu は D1 と Worker ×2 の器（api の公開 URL を付けない設定など）を持ち、コードとバインディング（D1・Service Binding・Rate Limiting）は各 `wrangler.jsonc` に書いて `wrangler deploy` で配置する |
 | Lint / CI | v1 の `.nvmrc`（Node 24）・`.oxlintrc.json`・GitHub Actions をルートに置き、全 workspace に効かせる |
-| デプロイ | main へのマージで GitHub Actions（`.github/workflows/deploy.yml`）が CI を通したうえで api → web の順に `wrangler deploy` する。Cloudflare の API トークンは GitHub の Environment `production` のシークレットに置く。本番 D1 のマイグレーションの適用と `tofu apply` は人が行う |
+| デプロイ | main へのマージで GitHub Actions（`.github/workflows/deploy.yml`）が CI を通したうえで api → web の順にデプロイする（api は `wrangler deploy`、web は `opennextjs-cloudflare deploy`）。Cloudflare の API トークンは GitHub の Environment `production` のシークレットに置く。本番 D1 のマイグレーションの適用と `tofu apply` は人が行う |
 
 ```
 GREK/

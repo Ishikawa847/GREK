@@ -56,7 +56,7 @@ main にマージされると、`.github/workflows/deploy.yml` が動く。CI（
 ### 準備（人が行う。1回だけ）
 
 1. **デプロイ専用の API トークンを作る**
-   - `tofu` 用のトークンとは分け、権限は **Workers Scripts: Edit** だけにする
+   - `tofu` 用のトークンとは分け、権限は **Workers Scripts: Edit** だけにする（D1 や Worker の器を作ることはしないので、`tofu` 用より狭くてよい）
    - デプロイがエラーで止まったら、エラーに出た権限だけを足す
 2. **GitHub の Environment を作る**: リポジトリの Settings → Environments で `production` を作る
    - Deployment branches を `main` だけにする
@@ -65,13 +65,15 @@ main にマージされると、`.github/workflows/deploy.yml` が動く。CI（
    - Variable `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID
 4. Actions の画面で Deploy を手で動かし、成功することを確かめる
 
-### マイグレーションとの順序
+### マイグレーション・インフラとの順序
 
 本番 D1 のマイグレーションは自動では適用しない（`REQUIREMENTS.md` 6章）。新しい列やテーブルを使うコードの PR は、次の順に進める。順序を守らないと、使う列のない D1 に向けたコードが自動で本番に出る。
 
 1. マイグレーションの PR をマージする
 2. 手順6のコマンドで本番に適用する
 3. コードの PR をマージする
+
+インフラも同じで、新しいリソースを使うコードの PR は、人が `tofu apply` を済ませてからマージする（`CLAUDE.md`「インフラを伴う変更」）。
 
 ## 手元での確認
 

@@ -25,9 +25,8 @@ jobs:
     timeout-minutes: 15
     # シークレット・変数は Environment production にだけ置く（infra/README.md）
     environment: production
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    # 手で動かすときに main 以外のブランチを選んでも、本番には出さない
+    if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,12 +37,18 @@ jobs:
           cache: 'npm'
       - run: npm ci
       # web は Service Binding で api を参照するので、api を先にデプロイする
+      # トークンはデプロイの2つのステップにだけ渡す（npm ci やビルドからは見えないようにする）
       - name: Deploy api
         working-directory: apps/api
         run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       - name: Build web
-        working-directory: apps/web
-        run: npx opennextjs-cloudflare build
+        run: npm run build:worker -w @grek/web
       - name: Deploy web
         working-directory: apps/web
         run: npx opennextjs-cloudflare deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
