@@ -6,6 +6,8 @@
     // 公開 URL は付けない（web から Service Binding で呼ぶ。REQUIREMENTS.md 5章）
     "workers_dev": false,
     "preview_urls": false,
+    // ログを残す。infra/main.tf の observability と合わせる（書かないと wrangler deploy のたびに無効に戻る）
+    "observability": { "enabled": true },
     "d1_databases": [
         {
             "binding": "DB",
