@@ -134,7 +134,7 @@ describe('API と D1', () => {
         const result = (await (await app.request(`/diagnoses/${id}`)).json()) as Record<string, unknown>
         expect(result.type).toMatchObject({ code: 'HEPS' })
         expect(result.percents).toEqual({ good: 100, knowledge: 100, society: 100, stance: 100 })
-        expect(result.philosopher).toMatchObject({ id: 'aristotle', imageKey: 'aristotle' })
+        expect(result.philosopher).toMatchObject({ id: 'thales', imageKey: 'thales' })
 
         const stats = (await (await app.request('/stats')).json()) as {
             total: number
