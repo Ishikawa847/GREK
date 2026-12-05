@@ -234,6 +234,10 @@ h2 {
     overflow: hidden;
 }
 
+.trait-description {
+    margin: 12px 0 0;
+}
+
 .bar span {
     display: block;
     height: 100%;

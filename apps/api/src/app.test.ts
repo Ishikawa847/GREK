@@ -4,7 +4,7 @@ import { createApp } from './app.ts'
 import { createMemoryStore, type Store } from './store.ts'
 import { QUESTIONS } from './data/questions.ts'
 import { TYPES } from './data/types.ts'
-import { AXES } from './data/axes.ts'
+import { AXES, POLE_DESCRIPTIONS } from './data/axes.ts'
 
 const setup = () => createApp(createMemoryStore())
 
@@ -159,6 +159,46 @@ describe('GET /diagnoses/:id', () => {
                 positiveCode,
             })),
         )
+    })
+
+    test('性格特性として、軸ごとに寄っている極・その度合い・極の解説を返す', async () => {
+        const body = (await (await diagnoseAndGet(setup(), allPositive)).json()) as Record<string, unknown>
+        expect(body.traits).toEqual(
+            AXES.map((axis) => ({
+                axisId: axis.id,
+                pole: 'positive',
+                code: axis.positiveCode,
+                label: axis.positive,
+                percent: 100,
+                description: POLE_DESCRIPTIONS[axis.id].positive,
+            })),
+        )
+    })
+
+    test('全問「どちらでもない」なら、50% の軸はタイプコードの極（既定の極 ATPS）の性格特性にする', async () => {
+        const neutral = QUESTIONS.map((q) => ({ questionId: q.id, value: 0 }))
+        const body = (await (await diagnoseAndGet(setup(), neutral)).json()) as {
+            traits: { axisId: string; pole: string; code: string; percent: number; description: string }[]
+        }
+        // 既定の極は ATPS（good と knowledge は負の極、society と stance は正の極）
+        expect(body.traits.map(({ axisId, pole, code, percent }) => ({ axisId, pole, code, percent }))).toEqual([
+            { axisId: 'good', pole: 'negative', code: 'A', percent: 50 },
+            { axisId: 'knowledge', pole: 'negative', code: 'T', percent: 50 },
+            { axisId: 'society', pole: 'positive', code: 'P', percent: 50 },
+            { axisId: 'stance', pole: 'positive', code: 'S', percent: 50 },
+        ])
+        expect(body.traits[0].description).toBe(POLE_DESCRIPTIONS.good.negative)
+    })
+
+    test('負の極に寄った軸は、負の極の度合い（100 から正の極の%を引いた値）を返す', async () => {
+        const allNegative = QUESTIONS.map((q) => ({ questionId: q.id, value: q.reversed ? 3 : -3 }))
+        const body = (await (await diagnoseAndGet(setup(), allNegative)).json()) as {
+            traits: { pole: string; percent: number; label: string }[]
+        }
+        expect(body.traits.map(({ pole, percent }) => ({ pole, percent }))).toEqual(
+            AXES.map(() => ({ pole: 'negative', percent: 100 })),
+        )
+        expect(body.traits.map(({ label }) => label)).toEqual(AXES.map((axis) => axis.negative))
     })
 
     test('存在しない id は 404', async () => {
