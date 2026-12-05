@@ -7,6 +7,7 @@ const APPLIED_TO_PRODUCTION: Record<string, string> = {
     '0000_init.sql': '6f57b4c45dae52dc8c0356835c1f4c9b91d2071516e1dd271e4195f4feead9bf',
     '0001_seed.sql': 'bbc41c0cae7d5033ede8271330f81ba400e1a8a826bbe1718f1314792211b41b',
     '0002_philosophers_16.sql': '29f96858289d843d6ad1d6e5945c8f4c0951fc1e3b2e7031ee0927402ecaee1a',
+    '0003_pole_descriptions.sql': 'eaa1495217a947b0c0432519e666fcc8337568a5b8464be4ffbe720beeaaa8e5',
 }
 
 const sha256 = async (text: string): Promise<string> => {
