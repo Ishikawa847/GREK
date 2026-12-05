@@ -40,4 +40,21 @@ describe('nearestPhilosopher', () => {
         ]
         expect(nearestPhilosopher(origin, philosophers)).toBe('plato')
     })
+
+    test('同距離なら、優先する極と座標の符号が一致する軸が多い哲学者を返す', () => {
+        const philosophers = [
+            philosopher('plato', { good: -1, knowledge: 0, society: 0, stance: 0 }),
+            philosopher('epicurus', { good: 1, knowledge: 0, society: 0, stance: 0 }),
+        ]
+        expect(nearestPhilosopher(origin, philosophers, { good: 1 })).toBe('epicurus')
+        expect(nearestPhilosopher(origin, philosophers, { good: -1 })).toBe('plato')
+    })
+
+    test('優先する極があっても、距離が近い哲学者を先にする', () => {
+        const philosophers = [
+            philosopher('plato', { good: -1, knowledge: 0, society: 0, stance: 0 }),
+            philosopher('epicurus', { good: 2, knowledge: 0, society: 0, stance: 0 }),
+        ]
+        expect(nearestPhilosopher(origin, philosophers, { good: 1 })).toBe('plato')
+    })
 })
