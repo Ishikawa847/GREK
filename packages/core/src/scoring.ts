@@ -8,7 +8,7 @@ import {
     type PhilosopherId,
     type Question,
 } from './types.ts'
-import { nearestPhilosopher } from './distance.ts'
+import { nearestPhilosopher, type PreferredSigns } from './distance.ts'
 
 // 7段階評価の片側の幅（送信値は -3〜+3）。REQUIREMENTS.md 3.1
 export const SCALE_MAX = 3
@@ -131,6 +131,15 @@ export const toCoordinate = (sums: AxisRecord, counts: AxisRecord): Coordinate =
     return result
 }
 
+// タイプコードの各文字を、軸ごとの極（-1 は負の極、1 は正の極）にする
+export const typePoles = (typeCode: string, axes: readonly Axis[]): PreferredSigns =>
+    Object.fromEntries(
+        AXIS_IDS.map((axisId, index) => {
+            const axis = axes.find((candidate) => candidate.id === axisId)
+            return [axisId, typeCode[index] === axis?.negativeCode ? -1 : 1]
+        }),
+    )
+
 // 前提と回答の検証 → 合計 → タイプコード・%・座標・近い哲学者
 export const diagnose = (
     answers: readonly Answer[],
@@ -142,12 +151,14 @@ export const diagnose = (
     validateAnswers(answers, questions)
     const { sums, counts } = sumByAxis(answers, questions)
     const coordinate = toCoordinate(sums, counts)
+    const typeCode = toTypeCode(sums, answers, questions, axes)
     return {
-        typeCode: toTypeCode(sums, answers, questions, axes),
+        typeCode,
         sums,
         counts,
         percents: toPercent(sums, counts),
         coordinate,
-        philosopherId: nearestPhilosopher(coordinate, philosophers),
+        // 軸の合計が 0 で距離が同じになったときも、タイプと同じ極の哲学者を選ぶ（#50）
+        philosopherId: nearestPhilosopher(coordinate, philosophers, typePoles(typeCode, axes)),
     }
 }

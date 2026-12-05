@@ -309,6 +309,39 @@ describe('diagnose', () => {
         expect(result.typeCode).toBe('HTLS')
     })
 
+    // 軸の合計が 0 だと、その軸の両側の哲学者と距離が同じになる。タイプと同じ極の哲学者を選ぶ（#50）
+    const sameDistance = [
+        philosopher('plato', { good: -2, knowledge: 2, society: 2, stance: 2 }),
+        philosopher('epicurus', { good: 2, knowledge: 2, society: 2, stance: 2 }),
+    ]
+
+    test('軸の合計が 0 のときは、決め手の設問で決めた極の哲学者を選ぶ', () => {
+        // good は 決め手 +1、通常 -1、逆転 0 で合計 0 → 決め手で H。定義順で先の plato（A）ではなく epicurus（H）
+        const answers = answersByAxis({
+            good: [1, -1, 0],
+            knowledge: [3, 3, -3],
+            society: [3, 3, -3],
+            stance: [3, 3, -3],
+        })
+        const result = diagnose(answers, questions, axes, sameDistance)
+        expect(result.coordinate.good).toBe(0)
+        expect(result.typeCode).toBe('HEPS')
+        expect(result.philosopherId).toBe('epicurus')
+    })
+
+    test('軸の合計も決め手も 0 のときは、既定の極の哲学者を選ぶ', () => {
+        // good は全て 0 → 既定の極 A。定義順を逆にしても plato（A）
+        const answers = answersByAxis({
+            good: [0, 0, 0],
+            knowledge: [3, 3, -3],
+            society: [3, 3, -3],
+            stance: [3, 3, -3],
+        })
+        const result = diagnose(answers, questions, axes, [...sameDistance].reverse())
+        expect(result.typeCode).toBe('AEPS')
+        expect(result.philosopherId).toBe('plato')
+    })
+
     test('回答が不正なら計算せずにエラー', () => {
         expect(() => diagnose([], questions, axes, philosophers)).toThrow(InvalidAnswersError)
     })

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
-import { AXIS_IDS, nearestPhilosopher, validateDefinitions, type Coordinate } from '@grek/core'
+import { AXIS_IDS, nearestPhilosopher, typePoles, validateDefinitions, type Coordinate } from '@grek/core'
 import { AXES } from './axes.ts'
 import { PHILOSOPHERS } from './philosophers.ts'
 import { QUESTIONS } from './questions.ts'
@@ -132,6 +132,25 @@ describe('マスタデータ', () => {
                 expect(nearestPhilosopher(target, PHILOSOPHERS), `${type.code} ${point.join(',')}`).toBe(
                     PHILOSOPHER_OF_TYPE[type.code],
                 )
+            }
+        }
+    })
+
+    // 軸の合計が 0（座標 0）でも、タイプの極を渡せばそのタイプの哲学者になる（#50）
+    test('座標 0 の軸がある点でも、タイプの極を渡せばそのタイプの哲学者', () => {
+        const strengths = [0, 1, 3]
+        for (const type of TYPES) {
+            const signs = AXES.map((axis, index) => (type.code[index] === axis.negativeCode ? -1 : 1))
+            const points = signs.reduce<number[][]>(
+                (prefixes, sign) => prefixes.flatMap((p) => strengths.map((v) => [...p, sign * v])),
+                [[]],
+            )
+            for (const point of points) {
+                const target = Object.fromEntries(AXES.map((axis, index) => [axis.id, point[index]])) as Coordinate
+                expect(
+                    nearestPhilosopher(target, PHILOSOPHERS, typePoles(type.code, AXES)),
+                    `${type.code} ${point.join(',')}`,
+                ).toBe(PHILOSOPHER_OF_TYPE[type.code])
             }
         }
     })
