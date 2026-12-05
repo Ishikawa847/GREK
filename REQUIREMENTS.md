@@ -148,7 +148,7 @@ diagnose(answers, questions, axes, philosophers)    → 上をまとめた結果
 | `apps/api` | Hono。Cloudflare Workers。**公開URLなし**。web から Service Binding で呼ぶ |
 | `packages/core` | 型と判定ロジック、テスト（Vitest） |
 | DB | Cloudflare D1。DB アクセスは Drizzle（`drizzle-orm/d1`）。マイグレーションは `drizzle-kit` でスキーマから生成し、`wrangler d1 migrations` で適用する |
-| infra | OpenTofu。v1 の `infra/encryption.tf`（state の暗号化）を流用する。OpenTofu は D1・Worker ×2・画像用の R2 バケットの器（api の公開 URL を付けない設定など）を持ち、コードとバインディング（D1・Service Binding・Rate Limiting）は各 `wrangler.jsonc` に書いて `wrangler deploy` で配置する |
+| infra | OpenTofu。v1 の `infra/encryption.tf`（state の暗号化）を流用する。OpenTofu は D1 と Worker ×2 の器（api の公開 URL を付けない設定など）を持ち、コードとバインディング（D1・Service Binding・Rate Limiting）は各 `wrangler.jsonc` に書いて `wrangler deploy` で配置する |
 | Lint / CI | v1 の `.nvmrc`（Node 24）・`.oxlintrc.json`・GitHub Actions をルートに置き、全 workspace に効かせる |
 
 ```
@@ -158,13 +158,10 @@ GREK/
     api/        Hono。ルート、DB アクセス、マイグレーション、seed
   packages/
     core/       型定義と判定ロジック + テスト
-  infra/        OpenTofu（Workers ×2 の器・D1・R2）
+  infra/        OpenTofu（Workers ×2 の器・D1）
   package.json  npm workspaces
 ```
 
-- 画像（哲学者の画像・OGP 画像）は R2 のバケット `grek-images` に置き、web をビルドし直さずに足したり差し替えたりできるようにする。キーは哲学者が `philosophers/<image_key>.png`、OGP が `og/<コード>.png`
-  - バケットに公開アクセスは付けない。web の Worker が R2 のバインディングで読んで、web のオリジンから配る（独自ドメインがなく、公開バケットの `r2.dev` は本番向けではないため）。OGP の `og:image` は web のオリジンの絶対 URL になる
-  - Worker 経由で配る画像は Workers のリクエスト数（無料枠は1日10万回）に数えられるので、長いキャッシュ（`Cache-Control`）を付けて同じ画像を何度も読ませない
 - ブラウザからの送信は web の Server Action（または Route Handler）を経由して api に届く。api は外部から直接呼べない
 - v1 の `as const satisfies` による対応漏れの検出は、設問を DB に移すとコンパイル時に効かなくなる。代わりに API の入口で Zod で検証し、seed の内容もテストで検証する
 
@@ -276,3 +273,4 @@ OpenTofu 用の Cloudflare API トークンは v1 のものを使い回さず、
 | 16タイプの名前の確定と、結果画面用の長い解説 | 手順5 |
 | Rate Limiting のしきい値、無料枠で使えるか | 決定（手順9）: しきい値は60秒に5回。無料枠で使えるかはデプロイの前に人が確かめる |
 | 集計を件数が少ないうちも表示するか | 決定（手順8）: 100件以上で表示する。診断の総数が100件未満のあいだは、結果画面にタイプの全体比率を出さない |
+| 画像を R2 に置くか（#29） | 決定: 置かない。R2 の有効化に支払い方法の登録が要るため。画像は web の Worker の静的アセットのまま配る |
