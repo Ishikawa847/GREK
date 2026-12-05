@@ -33,3 +33,5 @@ export const submitErrorMessage = (status: number, error: unknown): string => {
     if (status === 400 && error === 'unknown') return '問いが更新されました。ページを読み込み直してください。'
     return '送信できませんでした。時間をおいて、もう一度お試しください。'
 }
+
+export const SUBMIT_LIMITED_MESSAGE = '短い間に何度も送信されました。1分ほどおいてから、もう一度お試しください。'

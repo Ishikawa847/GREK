@@ -148,7 +148,7 @@ diagnose(answers, questions, axes, philosophers)    → 上をまとめた結果
 | `apps/api` | Hono。Cloudflare Workers。**公開URLなし**。web から Service Binding で呼ぶ |
 | `packages/core` | 型と判定ロジック、テスト（Vitest） |
 | DB | Cloudflare D1。DB アクセスは Drizzle（`drizzle-orm/d1`）。マイグレーションは `drizzle-kit` でスキーマから生成し、`wrangler d1 migrations` で適用する |
-| infra | OpenTofu。v1 の `infra/encryption.tf`（state の暗号化）を流用する |
+| infra | OpenTofu。v1 の `infra/encryption.tf`（state の暗号化）を流用する。OpenTofu は D1 と Worker ×2 の器（api の公開 URL を付けない設定など）を持ち、コードとバインディング（D1・Service Binding・Rate Limiting）は各 `wrangler.jsonc` に書いて `wrangler deploy` で配置する |
 | Lint / CI | v1 の `.nvmrc`（Node 24）・`.oxlintrc.json`・GitHub Actions をルートに置き、全 workspace に効かせる |
 
 ```
@@ -158,7 +158,7 @@ GREK/
     api/        Hono。ルート、DB アクセス、マイグレーション、seed
   packages/
     core/       型定義と判定ロジック + テスト
-  infra/        OpenTofu（Workers ×2・D1・Service Binding）
+  infra/        OpenTofu（Workers ×2 の器・D1）
   package.json  npm workspaces
 ```
 
@@ -213,7 +213,10 @@ web からは Hono RPC（`hc`）で型付きで呼ぶ。
 ### 7.3 送信の制限
 
 - web の Worker で、回答の送信（Server Action）に Cloudflare の Rate Limiting をかける。IP アドレスは制限の判定にだけ使い、保存しない
-- しきい値（例: 1分あたりの送信数）と、無料枠で使えるかは手順9で確認して決める
+- しきい値は IP アドレスごとに60秒に5回（`apps/web/wrangler.jsonc` の `ratelimits`）。超えたら api に送らずに断る。Cloudflare の Rate Limiting は拠点ごとに数えるので、厳密な回数ではなく概算になる
+- IP アドレスは `cf-connecting-ip` から取る。取れないとき（ローカルの `next dev` など）は共通のキーで数える
+- 制限の判定そのものが失敗したとき・バインディングがないときは送信を通す（制限のせいで診断できなくならないようにする）。ログに残し、デプロイ後に制限が効くことを確かめる
+- 無料枠で使えるかは、デプロイの前に人が確かめる（`infra/README.md`）
 - Turnstile は最初は入れない。集計の偏りなど乱用が見えたら追加する
 
 ---
@@ -256,5 +259,5 @@ OpenTofu 用の Cloudflare API トークンは v1 のものを使い回さず、
 |---|---|
 | 設問20問の文面と、どれを逆転項目・決め手にするか | 手順5 |
 | 16タイプの名前の確定と、結果画面用の長い解説 | 手順5 |
-| Rate Limiting のしきい値、無料枠で使えるか | 手順9 |
+| Rate Limiting のしきい値、無料枠で使えるか | 決定（手順9）: しきい値は60秒に5回。無料枠で使えるかはデプロイの前に人が確かめる |
 | 集計を件数が少ないうちも表示するか | 決定（手順8）: 100件以上で表示する。診断の総数が100件未満のあいだは、結果画面にタイプの全体比率を出さない |

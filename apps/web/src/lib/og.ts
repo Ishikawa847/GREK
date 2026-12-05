@@ -31,3 +31,25 @@ export const resultMetadata = (type: ResultType, base: string): Metadata => {
         twitter: { card: 'summary_large_image', title, description: type.description, images: [image] },
     }
 }
+
+// OGP の画像 URL を絶対 URL にするためのオリジン。wrangler.jsonc の SITE_ORIGIN を使い、
+// 空か URL でなければリクエストのホストから作る（Host はリクエスト側が決める値なので、URL にならなければ localhost）
+export const siteOrigin = (configured: string | undefined, headers: Headers): string => {
+    if (configured) {
+        try {
+            return new URL(configured).origin
+        } catch {
+            // 設定の誤り。気づけるようにログに出し、リクエストから作る
+            console.warn('SITE_ORIGIN is not a valid URL')
+        }
+    }
+    const host = headers.get('host') ?? 'localhost'
+    const forwarded = headers.get('x-forwarded-proto')
+    const proto =
+        forwarded === 'http' || forwarded === 'https' ? forwarded : host.startsWith('localhost') ? 'http' : 'https'
+    try {
+        return new URL(`${proto}://${host}`).origin
+    } catch {
+        return 'http://localhost'
+    }
+}

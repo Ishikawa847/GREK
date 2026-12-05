@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { TYPES } from '../../../api/src/data/types.ts'
-import { OG_SIZE, ogImagePath, resultMetadata } from './og.ts'
+import { OG_SIZE, ogImagePath, resultMetadata, siteOrigin } from './og.ts'
 
 // PNG の IHDR から幅と高さを読む
 const pngSize = (file: string) => {
@@ -51,5 +51,34 @@ describe('resultMetadata', () => {
             images: [{ url: '/og/HEPS.png', ...OG_SIZE, alt: '市場の実験家（HEPS）' }],
         })
         expect(metadata.twitter).toMatchObject({ card: 'summary_large_image', images: ['/og/HEPS.png'] })
+    })
+})
+
+describe('siteOrigin', () => {
+    const request = new Headers({ host: 'example.workers.dev', 'x-forwarded-proto': 'https' })
+
+    test('SITE_ORIGIN があればそれを使う（リクエストのホストは見ない）', () => {
+        expect(siteOrigin('https://grek-web.example.workers.dev/', request)).toBe(
+            'https://grek-web.example.workers.dev',
+        )
+    })
+
+    test('SITE_ORIGIN が空か URL でなければ、リクエストのホストから作る', () => {
+        expect(siteOrigin('', request)).toBe('https://example.workers.dev')
+        expect(siteOrigin(undefined, request)).toBe('https://example.workers.dev')
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        expect(siteOrigin('not a url', request)).toBe('https://example.workers.dev')
+        expect(warn).toHaveBeenCalledWith('SITE_ORIGIN is not a valid URL')
+    })
+
+    test('proto は http と https だけを受け付け、localhost は http にする', () => {
+        expect(siteOrigin('', new Headers({ host: 'example.com', 'x-forwarded-proto': 'javascript' }))).toBe(
+            'https://example.com',
+        )
+        expect(siteOrigin('', new Headers({ host: 'localhost:3000' }))).toBe('http://localhost:3000')
+    })
+
+    test('ホストが URL にならなければ localhost', () => {
+        expect(siteOrigin('', new Headers({ host: 'bad host' }))).toBe('http://localhost')
     })
 })

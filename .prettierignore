@@ -11,3 +11,4 @@ coverage
 *.md
 # 生成物（drizzle-kit と seed のスクリプトが書き出す）
 apps/api/migrations
+.terraform
