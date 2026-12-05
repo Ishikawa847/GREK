@@ -1,6 +1,6 @@
 import { asc, count, eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
-import { AXIS_IDS, type Axis, type Philosopher, type PhilosopherId, type Question } from '@grek/core'
+import type { Axis, AxisId, Philosopher, PhilosopherId, Question } from '@grek/core'
 import type { PoleDescriptions, Store } from '../store.ts'
 import * as schema from './schema.ts'
 
@@ -43,14 +43,20 @@ export const createD1Store = (d1: D1Database): Store => {
                 })
                 .from(schema.axes)
             const byId = new Map(rows.map((row) => [row.id, { negative: row.negative, positive: row.positive }]))
-            // 軸が欠けていたら、解説のない結果を返さずにエラーにする
-            return Object.fromEntries(
-                AXIS_IDS.map((axisId) => {
-                    const descriptions = byId.get(axisId)
-                    if (!descriptions) throw new Error(`pole descriptions not found for axis ${axisId}`)
-                    return [axisId, descriptions]
-                }),
-            ) as PoleDescriptions
+            // 軸が欠けている・解説が空（列の既定値のまま）なら、解説のない結果を返さずにエラーにする
+            const descriptionOf = (axisId: AxisId) => {
+                const descriptions = byId.get(axisId)
+                if (!descriptions?.negative || !descriptions.positive) {
+                    throw new Error(`pole descriptions not found for axis ${axisId}`)
+                }
+                return descriptions
+            }
+            return {
+                good: descriptionOf('good'),
+                knowledge: descriptionOf('knowledge'),
+                society: descriptionOf('society'),
+                stance: descriptionOf('stance'),
+            } satisfies PoleDescriptions
         },
         getPhilosophers: async () => {
             // 距離が同じときは定義順で先の人物になるので、sort_order で並べる

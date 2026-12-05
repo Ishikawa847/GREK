@@ -65,6 +65,17 @@ describe('createD1Store', () => {
         expect(await createD1Store(env.DB).getPoleDescriptions()).toEqual(POLE_DESCRIPTIONS)
     })
 
+    test('極の解説が空（列の既定値のまま）なら、エラーにする', async () => {
+        await env.DB.prepare("UPDATE axes SET positive_description = '' WHERE id = 'stance'").run()
+        try {
+            await expect(createD1Store(env.DB).getPoleDescriptions()).rejects.toThrow(/stance/)
+        } finally {
+            await env.DB.prepare('UPDATE axes SET positive_description = ? WHERE id = ?')
+                .bind(POLE_DESCRIPTIONS.stance.positive, 'stance')
+                .run()
+        }
+    })
+
     test('無効な設問は返さない', async () => {
         await env.DB.prepare('UPDATE questions SET active = 0 WHERE id = ?').bind(QUESTIONS[0].id).run()
         const questions = await createD1Store(env.DB).getQuestions()

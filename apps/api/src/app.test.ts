@@ -175,7 +175,7 @@ describe('GET /diagnoses/:id', () => {
         )
     })
 
-    test('50% ちょうどの軸は、タイプコードで選ばれた極（同点ルール）の性格特性にする', async () => {
+    test('全問「どちらでもない」なら、50% の軸はタイプコードの極（既定の極 ATPS）の性格特性にする', async () => {
         const neutral = QUESTIONS.map((q) => ({ questionId: q.id, value: 0 }))
         const body = (await (await diagnoseAndGet(setup(), neutral)).json()) as {
             traits: { axisId: string; pole: string; code: string; percent: number; description: string }[]
