@@ -63,8 +63,8 @@ main にマージされると、`.github/workflows/deploy.yml` が動く。CI（
 3. **GitHub の Environment を作る**: リポジトリの Settings → Environments で `production` を作る
    - Deployment branches を `main` だけにする
 4. **Environment `production` に登録する**（トークンは会話・ログ・リポジトリには書かない）
-   - Secret `CLOUDFLARE_API_TOKEN`: 1 のトークン
-   - Secret `CLOUDFLARE_D1_TOKEN`: 2 のトークン
+   - Secret `CLOUDFLARE_API_TOKEN`: デプロイ用のトークン
+   - Secret `CLOUDFLARE_D1_TOKEN`: マイグレーション用のトークン
    - Variable `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID
 5. Actions の画面で Deploy を手で動かし、成功することを確かめる
 
@@ -73,7 +73,7 @@ main にマージされると、`.github/workflows/deploy.yml` が動く。CI（
 本番 D1 のマイグレーションは、Deploy が api のデプロイの前に適用する（まだ適用していないものだけ）。マイグレーションの PR に入る `schema.ts` の変更も、同じ実行で適用の後にデプロイされる。新しい列やテーブルを使うコードの PR は、次の順に進める。
 
 1. マイグレーションの PR をマージする
-2. その Deploy の実行が成功したことを確かめる（Actions の画面か `gh run list --workflow deploy.yml`）。失敗したら、api と web は前のままなので、原因を直してから進める
+2. その Deploy の実行（マージコミットかそれより後のもの）が成功したことを確かめる（Actions の画面か `gh run list --workflow deploy.yml`）。マイグレーションのステップで失敗したら、api と web は前のままなので、原因を直してから進める。適用の後に api や web のデプロイで失敗したときは、D1 だけが新しくなっている（マイグレーションは今動いているコードが動く形なので、そのままでも壊れない）
 3. コードの PR をマージする
 
 インフラも同じで、新しいリソースを使うコードの PR は、人が `tofu apply` を済ませてからマージする（`CLAUDE.md`「インフラを伴う変更」）。
