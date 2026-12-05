@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { CHOICES, countAnswered, submitErrorMessage, toAnswers } from './quiz.ts'
+import { CHOICES, circleSize, countAnswered, SCALE, submitErrorMessage, toAnswers } from './quiz.ts'
 
 const questions = [{ id: 'q1' }, { id: 'q2' }, { id: 'q3' }]
 
@@ -16,6 +16,20 @@ describe('CHOICES', () => {
             '当てはまる',
             'とても当てはまる',
         ])
+    })
+})
+
+describe('SCALE', () => {
+    test('画面では左が「とても当てはまる」、右が「全く当てはまらない」の順に並べる', () => {
+        expect(SCALE.map((choice) => choice.value)).toEqual([3, 2, 1, 0, -1, -2, -3])
+        // 並べ替えるだけで、選択肢の値と文言は CHOICES と同じ
+        expect([...SCALE].sort((a, b) => a.value - b.value)).toEqual([...CHOICES])
+    })
+})
+
+describe('circleSize', () => {
+    test('中央がいちばん小さく、両端ほど大きい（左右で同じ大きさ）', () => {
+        expect(SCALE.map((choice) => circleSize(choice.value))).toEqual([3, 2, 1, 0, 1, 2, 3])
     })
 })
 
