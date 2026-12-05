@@ -99,7 +99,11 @@ export const createApp = (store: Store) =>
                 const { id } = c.req.valid('param')
                 const diagnosis = await store.getDiagnosis(id)
                 if (!diagnosis) return c.json({ error: 'not_found' }, 404)
-                const [types, philosophers] = await Promise.all([store.getTypes(), store.getPhilosophers()])
+                const [types, philosophers, axes] = await Promise.all([
+                    store.getTypes(),
+                    store.getPhilosophers(),
+                    store.getAxes(),
+                ])
                 const type = types.find((candidate) => candidate.code === diagnosis.typeCode)
                 const philosopher = philosophers.find((candidate) => candidate.id === diagnosis.philosopherId)
                 if (!type || !philosopher) throw new Error(`master data not found for diagnosis ${id}`)
@@ -107,6 +111,15 @@ export const createApp = (store: Store) =>
                     id: diagnosis.id,
                     type: { code: type.code, name: type.name, description: type.description },
                     percents: toPercent(diagnosis.sums, diagnosis.counts),
+                    // 結果画面で % の両端に出す軸の名前と極
+                    axes: axes.map(({ id, name, negative, positive, negativeCode, positiveCode }) => ({
+                        id,
+                        name,
+                        negative,
+                        positive,
+                        negativeCode,
+                        positiveCode,
+                    })),
                     philosopher: {
                         id: philosopher.id,
                         name: philosopher.name,

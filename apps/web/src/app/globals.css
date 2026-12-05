@@ -1,0 +1,142 @@
+:root {
+    --bg: #f7f3ea;
+    --fg: #2b2620;
+    --muted: #6b6257;
+    --accent: #8a5a2b;
+    --line: #d9cfbf;
+    --card: #fffdf8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+}
+
+h1,
+h2 {
+    line-height: 1.4;
+}
+
+.button {
+    display: inline-block;
+    padding: 12px 32px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 1.1rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.center {
+    text-align: center;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.card {
+    margin: 16px 0;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+}
+
+.question {
+    margin: 0;
+    border: 1px solid var(--line);
+}
+
+.question legend {
+    padding: 0;
+    font-size: 1.05rem;
+}
+
+.choices {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: 12px;
+}
+
+.choice {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.7rem;
+    text-align: center;
+    cursor: pointer;
+}
+
+.choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--accent);
+}
+
+.submit {
+    position: sticky;
+    bottom: 0;
+    padding: 16px 0;
+    background: var(--bg);
+    text-align: center;
+}
+
+.error {
+    color: #a12b2b;
+}
+
+.axis-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+}
+
+.bar {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+}
+
+.bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+}
+
+.philosopher {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.philosopher img {
+    width: 120px;
+    height: auto;
+    border-radius: 8px;
+}

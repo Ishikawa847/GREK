@@ -4,6 +4,7 @@ import { createApp } from './app.ts'
 import { createMemoryStore, type Store } from './store.ts'
 import { QUESTIONS } from './data/questions.ts'
 import { TYPES } from './data/types.ts'
+import { AXES } from './data/axes.ts'
 
 const setup = () => createApp(createMemoryStore())
 
@@ -144,6 +145,20 @@ describe('GET /diagnoses/:id', () => {
         const body = (await (await diagnoseAndGet(setup(), neutral)).json()) as Record<string, unknown>
         expect(body.type).toMatchObject({ code: 'ATPS' })
         expect(body.percents).toEqual({ good: 50, knowledge: 50, society: 50, stance: 50 })
+    })
+
+    test('結果画面に出す軸の名前と両端の極を、軸の順で返す', async () => {
+        const body = (await (await diagnoseAndGet(setup(), allPositive)).json()) as Record<string, unknown>
+        expect(body.axes).toEqual(
+            AXES.map(({ id, name, negative, positive, negativeCode, positiveCode }) => ({
+                id,
+                name,
+                negative,
+                positive,
+                negativeCode,
+                positiveCode,
+            })),
+        )
     })
 
     test('存在しない id は 404', async () => {
