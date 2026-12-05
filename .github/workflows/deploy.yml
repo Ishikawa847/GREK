@@ -36,7 +36,7 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
-      # トークンは使うステップにだけ渡す（npm ci やビルドからは見えないようにする）
+      # トークンは使うステップにだけ渡す（マイグレーション用とデプロイ用で別。npm ci やビルドからは見えないようにする）
       # api を出す前に、未適用のマイグレーションだけを本番 D1 に適用する（CI では確認なしで進む）。失敗したらデプロイしない
       - name: Apply D1 migrations
         working-directory: apps/api

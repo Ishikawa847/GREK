@@ -60,13 +60,14 @@ main にマージされると、`.github/workflows/deploy.yml` が動く。CI（
    - デプロイがエラーで止まったら、エラーに出た権限だけを足す
 2. **マイグレーション専用の API トークンを作る**
    - デプロイ用とは分け、権限は **D1: Edit** だけにする。ワークフローは、このトークンをマイグレーションのステップにだけ渡す
+   - Deploy がマイグレーションのステップで権限のエラーで止まったら、エラーに出た権限だけを足す
 3. **GitHub の Environment を作る**: リポジトリの Settings → Environments で `production` を作る
    - Deployment branches を `main` だけにする
 4. **Environment `production` に登録する**（トークンは会話・ログ・リポジトリには書かない）
    - Secret `CLOUDFLARE_API_TOKEN`: デプロイ用のトークン
    - Secret `CLOUDFLARE_D1_TOKEN`: マイグレーション用のトークン
    - Variable `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID
-5. Actions の画面で Deploy を手で動かし、成功することを確かめる
+5. 1〜4 を済ませた後で、Actions の画面で Deploy を手で動かし、成功することを確かめる
 
 ### マイグレーション・インフラとの順序
 

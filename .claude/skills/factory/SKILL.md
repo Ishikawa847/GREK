@@ -29,7 +29,7 @@ allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git b
    - main の `apps/api/src/db/schema.ts` と `apps/api/migrations` を読み、issue が必要とするテーブル・列・seed がもう main にあるかを確かめる
    - マイグレーションだけで完了する: そのまま進める。PR 本文は `Closes #<番号>` にする
    - マイグレーションとコードの両方が要り、main にまだない: この回はマイグレーションの PR だけを作り、Step 9 で止める。PR 本文は `Refs #<番号>` にする
-   - マイグレーションとコードの両方が要り、main にもうある（マイグレーションの PR のマージ後に呼ばれた）: `gh run list --workflow deploy.yml --branch main --json headSha,status,conclusion` で、マイグレーションの PR のマージコミットかそれより後のコミットの Deploy が成功（`success`）していることを確かめてから、コードの PR だけを作る（`concurrency` で間の実行が `cancelled` になることがあるが、後の実行が成功していれば未適用のマイグレーションはそこで適用されている）。成功した実行がなく、失敗・実行中なら止めて報告する。PR 本文は `Closes #<番号>` にする
+   - マイグレーションとコードの両方が要り、main にもうある（マイグレーションの PR のマージ後に呼ばれた）: Deploy の成功を確かめてから、コードの PR だけを作る。マイグレーションの PR のマージコミットを `gh pr view <PR番号> --json mergeCommit` で取り、`gh run list --workflow deploy.yml --branch main --json headSha,status,conclusion`（新しい順）で `headSha` が一致する実行を探す。それが `success` ならよい。`cancelled` なら（`concurrency` で間の実行が取り消されることがある）、一覧でそれより上（後）の実行が `success` ならよい（未適用のマイグレーションはそこで適用されている）。成功した実行がなく、失敗・実行中なら止めて報告する。PR 本文は `Closes #<番号>` にする
 5. インフラ（`infra/`）の変更が要るかを確かめる。要るなら `CLAUDE.md`「インフラを伴う変更」に従う
    - main の `infra/` を読み、issue が必要とするリソースがもう定義されているかを確かめる
    - インフラの PR の本文は常に `Refs #<番号>` にする（マージの時点ではまだ `tofu apply` されていない）
