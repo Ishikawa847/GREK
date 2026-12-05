@@ -33,7 +33,7 @@ state（`terraform.tfstate`）は v1 と同じく手元に置き、`encryption.t
    ```
 
 5. **D1 の id を書く**: `tofu output d1_database_id` の値を `apps/api/wrangler.jsonc` の `database_id` に書いて PR にする（id は秘密の情報ではない）
-6. **マイグレーションを本番の D1 に適用する**（適用した後は 0001 を書き換えない。`REQUIREMENTS.md` 6章）
+6. **マイグレーションを本番の D1 に適用する**（適用した後は 0001 を書き換えない。`REQUIREMENTS.md` 6章）。最初の公開のときだけ手で行う。自動デプロイ（下記）を用意した後は、main へのマージで自動で適用される
 
    ```bash
    npx wrangler d1 migrations apply grek --remote -c apps/api/wrangler.jsonc
@@ -51,26 +51,29 @@ state（`terraform.tfstate`）は v1 と同じく手元に置き、`encryption.t
 
 ## 自動デプロイ（GitHub Actions）
 
-main にマージされると、`.github/workflows/deploy.yml` が動く。CI（lint・format・typecheck・test）を通したうえで、api → web の順にデプロイする。Actions の画面から手で動かすこともできる（`workflow_dispatch`）。
+main にマージされると、`.github/workflows/deploy.yml` が動く。CI（lint・format・typecheck・test）を通したうえで、本番 D1 のマイグレーションの適用 → api → web の順に行う。Actions の画面から手で動かすこともできる（`workflow_dispatch`）。
 
 ### 準備（人が行う。1回だけ）
 
 1. **デプロイ専用の API トークンを作る**
    - `tofu` 用のトークンとは分け、権限は **Workers Scripts: Edit** だけにする（D1 や Worker の器を作ることはしないので、`tofu` 用より狭くてよい）
    - デプロイがエラーで止まったら、エラーに出た権限だけを足す
-2. **GitHub の Environment を作る**: リポジトリの Settings → Environments で `production` を作る
+2. **マイグレーション専用の API トークンを作る**
+   - デプロイ用とは分け、権限は **D1: Edit** だけにする。ワークフローは、このトークンをマイグレーションのステップにだけ渡す
+3. **GitHub の Environment を作る**: リポジトリの Settings → Environments で `production` を作る
    - Deployment branches を `main` だけにする
-3. **Environment `production` に登録する**
-   - Secret `CLOUDFLARE_API_TOKEN`: 1 のトークン（会話・ログ・リポジトリには書かない）
+4. **Environment `production` に登録する**（トークンは会話・ログ・リポジトリには書かない）
+   - Secret `CLOUDFLARE_API_TOKEN`: 1 のトークン
+   - Secret `CLOUDFLARE_D1_TOKEN`: 2 のトークン
    - Variable `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID
-4. Actions の画面で Deploy を手で動かし、成功することを確かめる
+5. Actions の画面で Deploy を手で動かし、成功することを確かめる
 
 ### マイグレーション・インフラとの順序
 
-本番 D1 のマイグレーションは自動では適用しない（`REQUIREMENTS.md` 6章）。新しい列やテーブルを使うコードの PR は、次の順に進める。順序を守らないと、使う列のない D1 に向けたコードが自動で本番に出る。
+本番 D1 のマイグレーションは、Deploy が api のデプロイの前に適用する（まだ適用していないものだけ）。マイグレーションの PR に入る `schema.ts` の変更も、同じ実行で適用の後にデプロイされる。新しい列やテーブルを使うコードの PR は、次の順に進める。
 
 1. マイグレーションの PR をマージする
-2. 手順6のコマンドで本番に適用する
+2. その Deploy の実行が成功したことを確かめる（Actions の画面か `gh run list --workflow deploy.yml`）。失敗したら、api と web は前のままなので、原因を直してから進める
 3. コードの PR をマージする
 
 インフラも同じで、新しいリソースを使うコードの PR は、人が `tofu apply` を済ませてからマージする（`CLAUDE.md`「インフラを伴う変更」）。
