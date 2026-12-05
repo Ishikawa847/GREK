@@ -2,9 +2,9 @@ import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
 import { AXIS_IDS, nearestPhilosopher, typePoles, validateDefinitions, type Coordinate } from '@grek/core'
 import { AXES, POLE_DESCRIPTIONS } from './axes.ts'
-import { QUALITIES_PER_KIND, TYPE_QUALITIES } from './type-qualities.ts'
 import { PHILOSOPHERS } from './philosophers.ts'
 import { QUESTIONS } from './questions.ts'
+import { QUALITIES_PER_KIND, TYPE_QUALITIES } from './type-qualities.ts'
 import { TYPES } from './types.ts'
 
 // seed の元になるマスタデータの検証（REQUIREMENTS.md 2章・4章・6章）

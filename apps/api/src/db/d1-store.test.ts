@@ -5,7 +5,7 @@ import { createApp } from '../app.ts'
 import { AXES, POLE_DESCRIPTIONS } from '../data/axes.ts'
 import { PHILOSOPHERS } from '../data/philosophers.ts'
 import { QUESTIONS } from '../data/questions.ts'
-import { TYPE_QUALITIES, type TypeQualities } from '../data/type-qualities.ts'
+import { TYPE_QUALITIES, type Quality } from '../data/type-qualities.ts'
 import { TYPES } from '../data/types.ts'
 import worker from '../worker.ts'
 import { createD1Store } from './d1-store.ts'
@@ -50,7 +50,7 @@ describe('seed', () => {
             `SELECT q.type_code, q.kind, q.title, q.description FROM type_qualities q
              JOIN types t ON t.code = q.type_code ORDER BY t.sort_order, q.kind, q.sort_order`,
         ).all<{ type_code: string; kind: 'strength' | 'weakness'; title: string; description: string }>()
-        const fromDb: Record<string, { strengths: unknown[]; weaknesses: unknown[] }> = {}
+        const fromDb: Record<string, { strengths: Quality[]; weaknesses: Quality[] }> = {}
         for (const row of results) {
             const entry = (fromDb[row.type_code] ??= { strengths: [], weaknesses: [] })
             entry[row.kind === 'strength' ? 'strengths' : 'weaknesses'].push({
@@ -58,7 +58,7 @@ describe('seed', () => {
                 description: row.description,
             })
         }
-        expect(fromDb).toEqual(TYPE_QUALITIES satisfies Readonly<Record<string, TypeQualities>>)
+        expect(fromDb).toEqual(TYPE_QUALITIES)
         expect(Object.keys(fromDb)).toEqual(Object.keys(TYPE_QUALITIES))
     })
 
@@ -92,6 +92,17 @@ describe('createD1Store', () => {
                 .bind(POLE_DESCRIPTIONS.stance.positive, 'stance')
                 .run()
         }
+    })
+
+    test('強み・弱みは、種類が strength / weakness 以外か、存在しないタイプなら DB が拒否する', async () => {
+        const insert = (typeCode: string, kind: string) =>
+            env.DB.prepare(
+                "INSERT INTO type_qualities (type_code, kind, sort_order, title, description) VALUES (?, ?, 99, 't', 'd')",
+            )
+                .bind(typeCode, kind)
+                .run()
+        await expect(insert('ATLK', 'other')).rejects.toThrow(/CHECK/)
+        await expect(insert('ZZZZ', 'strength')).rejects.toThrow(/FOREIGN KEY/)
     })
 
     test('無効な設問は返さない', async () => {
