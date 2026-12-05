@@ -74,28 +74,111 @@ h2 {
     font-size: 1.05rem;
 }
 
-.choices {
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
+/* 回答は両端ほど大きい7つの円。ラジオボタンは見えなくし、円を押して選ぶ */
+.scale {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
     margin-top: 12px;
 }
 
-.choice {
+.scale-end {
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.circles {
     display: flex;
-    flex: 1;
-    flex-direction: column;
+    justify-content: space-between;
     align-items: center;
-    gap: 4px;
-    font-size: 0.7rem;
-    text-align: center;
+}
+
+.circle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
     cursor: pointer;
 }
 
-.choice input {
+.circle input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.circle-mark {
+    display: block;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--card);
+    transition: background 0.15s;
+}
+
+.circle-mark.size-0 {
     width: 22px;
     height: 22px;
-    accent-color: var(--accent);
+    border-color: var(--muted);
+}
+
+.circle-mark.size-1 {
+    width: 28px;
+    height: 28px;
+}
+
+.circle-mark.size-2 {
+    width: 34px;
+    height: 34px;
+}
+
+.circle-mark.size-3 {
+    width: 42px;
+    height: 42px;
+}
+
+.circle:hover .circle-mark {
+    background: var(--line);
+}
+
+.circle input:checked + .circle-mark {
+    background: var(--accent);
+}
+
+.circle input:checked + .circle-mark.size-0 {
+    background: var(--muted);
+}
+
+.circle input:focus-visible + .circle-mark {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+}
+
+/* 狭い画面では、両端の文言を円の列の上に置く */
+@media (max-width: 520px) {
+    .scale {
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 0;
+    }
+
+    .scale-agree {
+        grid-row: 1;
+    }
+
+    .scale-disagree {
+        grid-row: 1;
+        text-align: right;
+    }
+
+    .circles {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
 }
 
 .submit {

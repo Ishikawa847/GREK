@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { CHOICES, countAnswered, toAnswers, type Values } from '@/lib/quiz'
+import { circleSize, countAnswered, SCALE, toAnswers, type Values } from '@/lib/quiz'
 import { submitAnswers } from './actions'
 
 type Props = {
@@ -37,22 +37,32 @@ export function QuizForm({ questions }: Props) {
                     <legend>
                         {index + 1}. {question.text}
                     </legend>
-                    <div className="choices">
-                        {CHOICES.map((choice) => (
-                            <label key={choice.value} className="choice">
-                                <input
-                                    type="radio"
-                                    name={question.id}
-                                    value={choice.value}
-                                    checked={values[question.id] === choice.value}
-                                    onChange={() =>
-                                        setValues((current) => ({ ...current, [question.id]: choice.value }))
-                                    }
-                                    required
-                                />
-                                {choice.label}
-                            </label>
-                        ))}
+                    <div className="scale">
+                        {/* 両端の文言は見た目の目安。読み上げは各円の aria-label（7段階の文言）で行う */}
+                        <span className="scale-end scale-agree" aria-hidden="true">
+                            当てはまる
+                        </span>
+                        <div className="circles">
+                            {SCALE.map((choice) => (
+                                <label key={choice.value} className="circle">
+                                    <input
+                                        type="radio"
+                                        name={question.id}
+                                        value={choice.value}
+                                        aria-label={choice.label}
+                                        checked={values[question.id] === choice.value}
+                                        onChange={() =>
+                                            setValues((current) => ({ ...current, [question.id]: choice.value }))
+                                        }
+                                        required
+                                    />
+                                    <span className={`circle-mark size-${circleSize(choice.value)}`} />
+                                </label>
+                            ))}
+                        </div>
+                        <span className="scale-end scale-disagree" aria-hidden="true">
+                            当てはまらない
+                        </span>
                     </div>
                 </fieldset>
             ))}

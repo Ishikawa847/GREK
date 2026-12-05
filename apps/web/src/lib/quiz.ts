@@ -9,6 +9,14 @@ export const CHOICES = [
     { value: 3, label: 'とても当てはまる' },
 ] as const
 
+export type Choice = (typeof CHOICES)[number]
+
+// 画面での並び。左が「とても当てはまる」、右が「全く当てはまらない」
+export const SCALE: readonly Choice[] = [...CHOICES].reverse()
+
+// 円の大きさの段階（0〜3）。中央がいちばん小さく、両端ほど大きい
+export const circleSize = (value: number): number => Math.abs(value)
+
 export type Values = Readonly<Record<string, number>>
 
 export type AnswerInput = { questionId: string; value: number }
