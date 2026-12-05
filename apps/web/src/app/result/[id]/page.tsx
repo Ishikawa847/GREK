@@ -7,6 +7,7 @@ import { cache } from 'react'
 import { api } from '@/lib/api'
 import { resultMetadata } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
+import { typeShare } from '@/lib/stats'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,6 +36,18 @@ const requestOrigin = async (): Promise<string> => {
     }
 }
 
+// 全体の集計。取れなくても結果は出したいので、失敗したら比率を出さない（null）
+const getStats = async () => {
+    try {
+        const res = await api().stats.$get()
+        if (!res.ok) throw new Error(`failed to load stats: ${res.status}`)
+        return await res.json()
+    } catch (error) {
+        console.error(error)
+        return null
+    }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params
     const result = await getResult(id)
@@ -43,7 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ResultPage({ params }: Props) {
     const { id } = await params
-    const result = await getResult(id)
+    const [result, stats] = await Promise.all([getResult(id), getStats()])
+    const share = stats && typeShare(stats, result.type.code)
     const image = philosopherImage(result.philosopher.imageKey)
 
     return (
@@ -55,6 +69,12 @@ export default async function ResultPage({ params }: Props) {
                 <span className="muted">{result.type.code}</span>
             </h1>
             <p>{result.type.description}</p>
+            {share && (
+                <p className="center muted">
+                    このタイプは全体の <strong>{share.percent}%</strong>（{share.total.toLocaleString('ja-JP')}{' '}
+                    件の診断のうち）
+                </p>
+            )}
 
             <h2>4つの軸</h2>
             {result.axes.map((axis) => {
