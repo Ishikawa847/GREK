@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { api } from '@/lib/api'
-import { resultMetadata } from '@/lib/og'
+import { resultMetadata, siteOrigin } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
 import { loadStats, typeShare } from '@/lib/stats'
 
@@ -21,25 +22,10 @@ const getResult = cache(async (id: string) => {
     return res.json()
 })
 
-// OGP の画像 URL は絶対 URL にする。公開先のドメインは #12 で決まるので、それまでの暫定としてリクエストのホストから作る
-// （#12 で固定のオリジンに置き換える）。Host はリクエスト側が決める値なので、URL にならなければ localhost にする
-const requestOrigin = async (): Promise<string> => {
-    const headerList = await headers()
-    const host = headerList.get('host') ?? 'localhost'
-    const forwarded = headerList.get('x-forwarded-proto')
-    const proto =
-        forwarded === 'http' || forwarded === 'https' ? forwarded : host.startsWith('localhost') ? 'http' : 'https'
-    try {
-        return new URL(`${proto}://${host}`).origin
-    } catch {
-        return 'http://localhost'
-    }
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params
     const result = await getResult(id)
-    return resultMetadata(result.type, await requestOrigin())
+    return resultMetadata(result.type, siteOrigin(getCloudflareContext().env.SITE_ORIGIN, await headers()))
 }
 
 export default async function ResultPage({ params }: Props) {
