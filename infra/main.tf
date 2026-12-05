@@ -38,3 +38,13 @@ resource "cloudflare_worker" "web" {
     enabled = true
   }
 }
+
+# 画像（哲学者の画像・OGP 画像）を置く。公開アクセスは付けず、web の Worker が R2 のバインディングで読んで配る
+# （独自ドメインがなく、r2.dev は本番向けではないため。REQUIREMENTS.md 5章）。バインディングは apps/web/wrangler.jsonc に書く
+resource "cloudflare_r2_bucket" "images" {
+  account_id = var.account_id
+  name       = "grek-images"
+  # 利用者の多くは日本にいるので、アジア太平洋に置く（作った後に変えても反映されない）
+  location      = "apac"
+  storage_class = "Standard"
+}
