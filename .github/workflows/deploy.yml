@@ -1,0 +1,49 @@
+name: Deploy
+
+# main にマージされたら、テストを通したうえで api → web の順に本番へデプロイする（REQUIREMENTS.md 5章）
+# 本番 D1 のマイグレーションの適用は人が行う。コードの PR は、本番に適用した後にマージする（infra/README.md）
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# デプロイを重ねない。実行中のデプロイは止めず、後のものを待たせる
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # シークレット・変数は Environment production にだけ置く（infra/README.md）
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      # web は Service Binding で api を参照するので、api を先にデプロイする
+      - name: Deploy api
+        working-directory: apps/api
+        run: npx wrangler deploy
+      - name: Build web
+        working-directory: apps/web
+        run: npx opennextjs-cloudflare build
+      - name: Deploy web
+        working-directory: apps/web
+        run: npx opennextjs-cloudflare deploy
