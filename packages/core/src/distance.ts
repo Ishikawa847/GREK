@@ -9,7 +9,7 @@ export const distance = (a: Coordinate, b: Coordinate): number => {
 // 各軸の優先する極（-1 は負の極、1 は正の極）。タイプで決まった極を渡す
 export type PreferredSigns = Partial<Record<AxisId, -1 | 1>>
 
-// 優先する極と座標の符号が一致する軸の数
+// 優先する極と座標の符号が一致する軸の数。哲学者の座標が 0 の軸は、どちらの極とも一致しない
 const matchingAxes = (coordinate: Coordinate, preferred: PreferredSigns): number =>
     AXIS_IDS.filter((axis) => preferred[axis] !== undefined && Math.sign(coordinate[axis]) === preferred[axis]).length
 

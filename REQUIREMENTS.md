@@ -108,7 +108,8 @@ sumByAxis(answers, questions)                       → { sums: Record<AxisId, n
 toTypeCode(sums, answers, questions, axes)          → "AEPK" など
 toPercent(sums, counts)                             → Record<AxisId, 0〜100>
 toCoordinate(sums, counts)                          → Coordinate（-3〜3）
-nearestPhilosopher(coord, list)                     → PhilosopherId   ← v1 から流用
+typePoles(typeCode, axes)                           → 軸ごとの極（-1 / 1）
+nearestPhilosopher(coord, list, preferred?)         → PhilosopherId   ← v1 を拡張（同距離ならタイプの極で選ぶ。3.3）
 diagnose(answers, questions, axes, philosophers)    → 上をまとめた結果
 ```
 

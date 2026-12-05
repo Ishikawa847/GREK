@@ -8,6 +8,7 @@ import {
     toPercent,
     toTypeCode,
     toValue,
+    typePoles,
     validateAnswers,
     validateDefinitions,
 } from './scoring.ts'
@@ -340,6 +341,29 @@ describe('diagnose', () => {
         const result = diagnose(answers, questions, axes, [...sameDistance].reverse())
         expect(result.typeCode).toBe('AEPS')
         expect(result.philosopherId).toBe('plato')
+    })
+
+    test('合計が 0 の軸が2本あっても、タイプの極の哲学者を選ぶ', () => {
+        // good は決め手で H、stance は決め手も 0 で既定の S。同距離の4人から HxxS の人物を選ぶ
+        const answers = answersByAxis({
+            good: [1, -1, 0],
+            knowledge: [3, 3, -3],
+            society: [3, 3, -3],
+            stance: [0, 0, 0],
+        })
+        const fourCorners = [
+            philosopher('plato', { good: -2, knowledge: 2, society: 2, stance: -2 }),
+            philosopher('zeno', { good: -2, knowledge: 2, society: 2, stance: 2 }),
+            philosopher('aristotle', { good: 2, knowledge: 2, society: 2, stance: -2 }),
+            philosopher('epicurus', { good: 2, knowledge: 2, society: 2, stance: 2 }),
+        ]
+        const result = diagnose(answers, questions, axes, fourCorners)
+        expect(result.typeCode).toBe('HEPS')
+        expect(result.philosopherId).toBe('epicurus')
+    })
+
+    test('typePoles は軸にない文字のタイプコードを受け付けない', () => {
+        expect(() => typePoles('XEPS', axes)).toThrow()
     })
 
     test('回答が不正なら計算せずにエラー', () => {

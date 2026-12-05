@@ -136,7 +136,12 @@ export const typePoles = (typeCode: string, axes: readonly Axis[]): PreferredSig
     Object.fromEntries(
         AXIS_IDS.map((axisId, index) => {
             const axis = axes.find((candidate) => candidate.id === axisId)
-            return [axisId, typeCode[index] === axis?.negativeCode ? -1 : 1]
+            if (!axis) throw new Error(`axis not found: ${axisId}`)
+            const letter = typeCode[index]
+            if (letter !== axis.negativeCode && letter !== axis.positiveCode) {
+                throw new Error(`invalid type code ${typeCode} for axis ${axisId}`)
+            }
+            return [axisId, letter === axis.negativeCode ? -1 : 1]
         }),
     )
 
