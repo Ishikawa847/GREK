@@ -61,6 +61,10 @@ describe('seed', () => {
 })
 
 describe('createD1Store', () => {
+    test('極の解説を軸ごとに返す', async () => {
+        expect(await createD1Store(env.DB).getPoleDescriptions()).toEqual(POLE_DESCRIPTIONS)
+    })
+
     test('無効な設問は返さない', async () => {
         await env.DB.prepare('UPDATE questions SET active = 0 WHERE id = ?').bind(QUESTIONS[0].id).run()
         const questions = await createD1Store(env.DB).getQuestions()

@@ -50,14 +50,21 @@ export default async function ResultPage({ params }: Props) {
                 </p>
             )}
 
-            <h2>4つの軸</h2>
+            <h2>性格特性</h2>
+            <p className="muted">
+                あなたのタイプは、この4つの軸で決まります。%は、それぞれの軸でどちらの極にどれだけ寄っているかを表します。端に近いほど、その傾向が日々の考え方や行動に表れやすくなります。
+            </p>
             {result.axes.map((axis) => {
                 const percent: unknown = (result.percents as Record<string, unknown>)[axis.id]
                 // axes と percents の軸がずれていたら、NaN% を出さずにエラーにする
                 if (typeof percent !== 'number') throw new Error(`percent not found for axis ${axis.id}`)
+                const trait = result.traits.find((candidate) => candidate.axisId === axis.id)
+                if (!trait) throw new Error(`trait not found for axis ${axis.id}`)
                 return (
                     <div key={axis.id} className="card">
-                        <strong>{axis.name}</strong>
+                        <strong>
+                            {axis.name}: {trait.percent}% {trait.label}
+                        </strong>
                         <div className="axis-labels">
                             <span>
                                 {axis.negativeCode} {axis.negative} {100 - percent}%
@@ -73,6 +80,7 @@ export default async function ResultPage({ params }: Props) {
                         >
                             <span style={{ width: `${percent}%`, marginLeft: 'auto' }} />
                         </div>
+                        <p className="trait-description">{trait.description}</p>
                     </div>
                 )
             })}

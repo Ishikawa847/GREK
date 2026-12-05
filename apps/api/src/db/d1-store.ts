@@ -1,7 +1,7 @@
 import { asc, count, eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
-import type { Axis, Philosopher, PhilosopherId, Question } from '@grek/core'
-import type { Store } from '../store.ts'
+import { AXIS_IDS, type Axis, type Philosopher, type PhilosopherId, type Question } from '@grek/core'
+import type { PoleDescriptions, Store } from '../store.ts'
 import * as schema from './schema.ts'
 
 // D1 を使う Store。行は core の型に詰め替えて返す
@@ -33,6 +33,24 @@ export const createD1Store = (d1: D1Database): Store => {
                 positiveCode: row.positiveCode,
                 defaultPole: row.defaultPole,
             }))
+        },
+        getPoleDescriptions: async () => {
+            const rows = await db
+                .select({
+                    id: schema.axes.id,
+                    negative: schema.axes.negativeDescription,
+                    positive: schema.axes.positiveDescription,
+                })
+                .from(schema.axes)
+            const byId = new Map(rows.map((row) => [row.id, { negative: row.negative, positive: row.positive }]))
+            // 軸が欠けていたら、解説のない結果を返さずにエラーにする
+            return Object.fromEntries(
+                AXIS_IDS.map((axisId) => {
+                    const descriptions = byId.get(axisId)
+                    if (!descriptions) throw new Error(`pole descriptions not found for axis ${axisId}`)
+                    return [axisId, descriptions]
+                }),
+            ) as PoleDescriptions
         },
         getPhilosophers: async () => {
             // 距離が同じときは定義順で先の人物になるので、sort_order で並べる

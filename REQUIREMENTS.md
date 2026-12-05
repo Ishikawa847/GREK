@@ -18,7 +18,7 @@ GREK は、古代ギリシャ哲学者診断アプリ manteia（v1）の作り�
 | 設問数 | 1軸5問・全20問を目安にする。各軸に逆転項目を1〜2問、決め手の設問を1問置く |
 | 同点（S = 0） | **決め手の1問**の符号で決める。それも 0 なら軸ごとの既定の極にする（3.4） |
 | タイプコード | 各極のギリシャ語の頭文字（ラテン文字8文字。2章） |
-| 結果 | タイプ名と解説、軸ごとの%、近い哲学者（v1 の6人から距離で選ぶ）、そのタイプの全体比率 |
+| 結果 | タイプ名と解説、性格特性（軸ごとの%と、寄っている極の解説）、近い哲学者（v1 の6人から距離で選ぶ）、そのタイプの全体比率 |
 | 計算する場所 | サーバー（apps/api）。クライアントで計算した結果は受け取らない |
 | 保存 | 匿名の診断結果と、**回答そのもの**（設問ごとの値）を D1 に保存する |
 | 個人情報 | 扱わない。氏名・メールなどの入力欄は作らない |
@@ -174,7 +174,7 @@ GREK/
 
 | テーブル | 主な列 | 用途 |
 |---|---|---|
-| `axes` | `id`（`good` など）, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order` | 4軸の定義とコードの文字 |
+| `axes` | `id`（`good` など）, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order`, `negative_description`, `positive_description` | 4軸の定義とコードの文字。`*_description` は結果画面の性格特性で出す極の解説（#55） |
 | `questions` | `id`（UUID）, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active` | 設問。段階は全問共通なので選択肢の表は持たない |
 | `types` | `code`（4文字）, `name`, `description`, `sort_order` | 16タイプの名前と解説。集計などは `sort_order`（4章の順）で並べる |
 | `philosophers` | `id`（`socrates` など）, `name`, `school`, `description`, `quote`, `image_key`, 座標4列, `sort_order` | 近い哲学者の候補。画像は apps/web に置き、キーだけ持つ。距離が同じときは `sort_order` が先の人物にする |
@@ -210,7 +210,7 @@ GREK/
 |---|---|
 | `GET /questions` | 有効な設問の `id` と `text`。軸・逆転・決め手かどうかは返さない |
 | `POST /diagnoses` | 回答 `[{ questionId, value }]` を Zod で検証（3.5）し、計算して保存する。`id` を返す |
-| `GET /diagnoses/:id` | タイプ（コード・名前・解説）、軸ごとの%、近い哲学者 |
+| `GET /diagnoses/:id` | タイプ（コード・名前・解説）、軸ごとの%、性格特性（`traits`: 軸ごとに寄っている極・その度合いの%・極の解説。寄っている極はタイプコードの文字で決めるので、50% ちょうどの軸は同点ルール（3.4）で選ばれた極になる）、近い哲学者 |
 | `GET /stats` | タイプ別の件数と割合 |
 
 web からは Hono RPC（`hc`）で型付きで呼ぶ。

@@ -8,6 +8,7 @@ import {
     InvalidAnswersError,
     SCALE_MAX,
     toPercent,
+    typePoles,
     type Diagnosis,
     type InvalidAnswersReason,
 } from '@grek/core'
@@ -99,18 +100,22 @@ export const createApp = (store: Store) =>
                 const { id } = c.req.valid('param')
                 const diagnosis = await store.getDiagnosis(id)
                 if (!diagnosis) return c.json({ error: 'not_found' }, 404)
-                const [types, philosophers, axes] = await Promise.all([
+                const [types, philosophers, axes, poleDescriptions] = await Promise.all([
                     store.getTypes(),
                     store.getPhilosophers(),
                     store.getAxes(),
+                    store.getPoleDescriptions(),
                 ])
                 const type = types.find((candidate) => candidate.code === diagnosis.typeCode)
                 const philosopher = philosophers.find((candidate) => candidate.id === diagnosis.philosopherId)
                 if (!type || !philosopher) throw new Error(`master data not found for diagnosis ${id}`)
+                const percents = toPercent(diagnosis.sums, diagnosis.counts)
+                // 寄っている極はタイプコードの文字で決める（50% ちょうどの軸も、同点ルールで選ばれた極にそろう）
+                const poles = typePoles(diagnosis.typeCode, axes)
                 return c.json({
                     id: diagnosis.id,
                     type: { code: type.code, name: type.name, description: type.description },
-                    percents: toPercent(diagnosis.sums, diagnosis.counts),
+                    percents,
                     // 結果画面で % の両端に出す軸の名前と極
                     axes: axes.map(({ id, name, negative, positive, negativeCode, positiveCode }) => ({
                         id,
@@ -120,6 +125,18 @@ export const createApp = (store: Store) =>
                         negativeCode,
                         positiveCode,
                     })),
+                    // 結果画面の性格特性。軸ごとに、寄っている極・その度合い（%）・極の解説
+                    traits: axes.map((axis) => {
+                        const pole = poles[axis.id] === -1 ? ('negative' as const) : ('positive' as const)
+                        return {
+                            axisId: axis.id,
+                            pole,
+                            code: pole === 'negative' ? axis.negativeCode : axis.positiveCode,
+                            label: pole === 'negative' ? axis.negative : axis.positive,
+                            percent: pole === 'negative' ? 100 - percents[axis.id] : percents[axis.id],
+                            description: poleDescriptions[axis.id][pole],
+                        }
+                    }),
                     philosopher: {
                         id: philosopher.id,
                         name: philosopher.name,
