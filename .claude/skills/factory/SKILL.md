@@ -25,16 +25,17 @@ allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git b
 1. URL が `https://github.com/Ishikawa847/GREK/issues/<番号>` の形か確かめる。違うリポジトリなら止めて報告する
 2. `gh issue view <URL> --json number,title,body,labels,state,comments` で読む。閉じている issue なら止めて報告する
 3. 目的と完了条件を1〜3行で言い直す。読み取れない、`REQUIREMENTS.md` と食い違う、範囲を超える変更が要る場合は、ここで止めて何が足りないかを報告する
-4. マイグレーション（`apps/api/migrations`）が要るかを確かめる。要るなら `CLAUDE.md`「マイグレーションを伴う変更」に従う
+4. マイグレーション（`apps/api/migrations`）が要るかを確かめる。要るなら `CLAUDE.md`「マイグレーションを伴う変更」に従う。インフラも要るときは、先に 5 で判定する（順序はインフラ → マイグレーション → コード）
    - main の `apps/api/src/db/schema.ts` と `apps/api/migrations` を読み、issue が必要とするテーブル・列・seed がもう main にあるかを確かめる
    - マイグレーションだけで完了する: そのまま進める。PR 本文は `Closes #<番号>` にする
    - マイグレーションとコードの両方が要り、main にまだない: この回はマイグレーションの PR だけを作り、Step 9 で止める。PR 本文は `Refs #<番号>` にする
    - マイグレーションとコードの両方が要り、main にもうある（マイグレーションの PR のマージ後に呼ばれた）: コードの PR だけを作る。PR 本文は `Closes #<番号>` にする
 5. インフラ（`infra/`）の変更が要るかを確かめる。要るなら `CLAUDE.md`「インフラを伴う変更」に従う
    - main の `infra/` を読み、issue が必要とするリソースがもう定義されているかを確かめる
-   - インフラだけで完了する: そのまま進める。PR 本文は `Closes #<番号>` にする
-   - インフラとコードの両方が要り、main にまだない: この回はインフラの PR だけを作り、Step 9 で止める。PR 本文は `Refs #<番号>` にする
-   - インフラとコードの両方が要り、main にもうある: 人が `tofu apply` を済ませたかを会話で確かめてから、次の PR（マイグレーションかコード）を作る
+   - インフラの PR の本文は常に `Refs #<番号>` にする（マージの時点ではまだ `tofu apply` されていない）
+   - インフラだけで完了する: インフラの PR を作り、Step 9 で「apply 後に人が issue を閉じる」と報告する
+   - インフラと、マイグレーションかコードが要り、main にまだない: この回はインフラの PR だけを作り、Step 9 で止める
+   - インフラと、マイグレーションかコードが要り、main にもうある: 人が `tofu apply` を済ませたことが会話で確かめられたら、次の PR（マイグレーションかコード）を作る。確かめられなければ止めて聞く
    - マイグレーションも要るときは、インフラ → マイグレーション → コードの順に1回に1つの PR を作る
 
 ### Step 2: ブランチ
@@ -72,7 +73,7 @@ npm test
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
-本文の1行目は `Closes #<番号>` か `Refs #<番号>` のどちらか1つだけにする。`Refs` にするのは、後に続く PR があるマイグレーション・インフラの PR だけ（Step 1 の 4・5）。`Closes` が残ると、その PR のマージで issue が閉じる。
+本文の1行目は `Closes #<番号>` か `Refs #<番号>` のどちらか1つだけにする。`Refs` にするのは、後に続く PR があるマイグレーションの PR と、インフラの PR（常に）だけ（Step 1 の 4・5）。インフラの PR は「実装内容」の下に、人が実行する `tofu plan`・`tofu apply` の手順と、plan で作られる・変わる・消えるリソースの見込みを書く。`Closes` が残ると、その PR のマージで issue が閉じる。
 
 ```bash
 git push -u origin <ブランチ名>
