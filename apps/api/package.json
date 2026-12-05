@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:seed": "node scripts/generate-seed.ts",
+    "db:new": "drizzle-kit generate --custom --name",
     "db:migrate:local": "wrangler d1 migrations apply grek --local"
   },
   "dependencies": {

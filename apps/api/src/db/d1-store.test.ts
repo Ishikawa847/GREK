@@ -16,7 +16,10 @@ beforeEach(async () => {
     await env.DB.batch([
         env.DB.prepare('DELETE FROM diagnosis_answers'),
         env.DB.prepare('DELETE FROM diagnoses'),
-        env.DB.prepare('UPDATE questions SET active = 1'),
+        // src/data にある設問だけを有効に戻す（マイグレーションで無効にした設問は無効のまま）
+        env.DB.prepare(`UPDATE questions SET active = 1 WHERE id IN (${QUESTIONS.map(() => '?').join(', ')})`).bind(
+            ...QUESTIONS.map((q) => q.id),
+        ),
     ])
 })
 

@@ -179,8 +179,20 @@ GREK/
 | `diagnosis_answers` | `diagnosis_id`, `question_id`, `value`（送信値 r） | 回答そのもの。α係数の計算、設問修正後の再計算に使う |
 
 - 制約: 有効な設問は各軸に決め手が **ちょうど1問**。2問以上は DB の部分ユニーク索引で防ぎ、不足は seed のテストと判定の前提の検証（`validateDefinitions`）で見る
-- seed（軸・タイプ・哲学者・設問）の正本は `apps/api/src/data` の TypeScript。マイグレーションの SQL はそこから生成する
+- seed（軸・タイプ・哲学者・設問）の正本は `apps/api/src/data` の TypeScript。最初の seed（`0001_seed.sql`）はそこから生成した。生成のスクリプトは、本番に適用した後に 0001 を作り直さないよう外した（0001 の1行目にある `db:seed` の案内は古いが、ファイルを書き換えられないので残る）
 - 本番の D1 に適用したマイグレーションは書き換えない。適用後のデータの変更は、新しい番号のマイグレーションで行う
+  - 適用済みのマイグレーションは、名前と内容のハッシュを `apps/api/src/db/migrations.test.ts` に固定し、書き換えたり消したりするとテストが落ちる。本番に新しいマイグレーションを適用したら、ここに足す
+- マスタデータを変える手順
+  1. `npm run db:new -w @grek/api -- <名前>` で空のマイグレーション（`drizzle-kit generate --custom`）を作り、`UPDATE`・`INSERT` を手で書く。1行目のコメントの次の行から書く（同じ行に書くとコメントの一部になり、実行されない）
+  2. `apps/api/src/data` を同じ内容に直す
+  3. `apps/api/src/db/d1-store.test.ts` の「マスタは src/data と同じ内容・同じ順で入っている」が、全マイグレーションを適用した後の DB と `src/data` を比べる。食い違えば落ちる
+  4. タイプの名前を変えたら OGP 画像も作り直す（`npm run og:generate -w apps/web`。作り直し忘れはテストで落ちる）
+  5. マージ後、人が本番に適用したら、そのマイグレーションを `migrations.test.ts` の適用済みの一覧に足す（別の PR）
+- 設問の変え方
+  - 言い回しを整えるだけ（測っている内容が変わらない）なら `UPDATE questions SET text = ...` でよい
+  - 測っている内容・軸・逆転・決め手が変わるなら、元の設問を `active = 0` にし、新しい id の設問を足す。回答（`diagnosis_answers`）が参照しているので、設問は消さない。過去の回答の意味も変わらない
+  - 決め手を入れ替えるときは、同じマイグレーションで古い決め手を無効にしてから新しい決め手を足す（有効な決め手は各軸ちょうど1問。部分ユニーク索引で2問は入らない）
+  - `src/data/questions.ts` には有効な設問だけを書く
 - 診断 ID は連番にせず UUID にする（他人の結果を順に見て回られないように）
 - 集計は `SELECT type_code, COUNT(*) FROM diagnoses GROUP BY type_code` で出す。遅くなったら集計テーブルを別に持つ
 - 保存するのは匿名の回答と結果だけ。IP アドレスや User-Agent は保存しない
