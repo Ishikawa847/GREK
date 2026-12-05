@@ -1,17 +1,42 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 import { api } from '@/lib/api'
+import { resultMetadata } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ResultPage({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = await params
+type Props = { params: Promise<{ id: string }> }
+
+// generateMetadata とページで同じ結果を使う（1リクエストで api を1回だけ呼ぶ）。存在しない id は 404
+const getResult = cache(async (id: string) => {
     const res = await api().diagnoses[':id'].$get({ param: { id } })
     if (res.status === 404) notFound()
     if (!res.ok) throw new Error(`failed to load diagnosis: ${res.status}`)
-    const result = await res.json()
+    return res.json()
+})
+
+// OGP の画像 URL は絶対 URL にする。公開先のドメインは #12 で決まるので、リクエストのホストから作る
+const requestOrigin = async (): Promise<string> => {
+    const headerList = await headers()
+    const host = headerList.get('host') ?? 'localhost'
+    const proto = headerList.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
+    return `${proto}://${host}`
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { id } = await params
+    const result = await getResult(id)
+    return resultMetadata(result.type, await requestOrigin())
+}
+
+export default async function ResultPage({ params }: Props) {
+    const { id } = await params
+    const result = await getResult(id)
     const image = philosopherImage(result.philosopher.imageKey)
 
     return (
