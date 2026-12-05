@@ -2,7 +2,7 @@
 name: factory
 description: GitHub issue の URL を受け取り、ブランチ作成・実装・テスト・PR 作成・Sonnet サブエージェントによるレビューと修正・リスク判定・自動マージの予約までを人に確認せずに進める。「/factory <issue URL>」で使う。
 argument-hint: <issue の URL>
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git branch:*), Bash(git switch:*), Bash(git pull:*), Bash(git add:*), Bash(git commit:*), Bash(git push -u origin:*), Bash(git push origin:*), Bash(gh issue view:*), Bash(gh pr create:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr edit:*), Bash(gh pr checks:*), Bash(gh pr merge --auto --squash:*), Bash(gh label list:*), Bash(npm run lint:*), Bash(npm test:*), Bash(npm ci:*), Read, Edit, Write, Glob, Grep, Agent
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git branch:*), Bash(git switch:*), Bash(git pull:*), Bash(git add:*), Bash(git commit:*), Bash(git push -u origin:*), Bash(git push origin:*), Bash(gh issue view:*), Bash(gh pr create:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr edit:*), Bash(gh pr checks:*), Bash(gh run list:*), Bash(gh pr merge --auto --squash:*), Bash(gh label list:*), Bash(npm run lint:*), Bash(npm test:*), Bash(npm ci:*), Read, Edit, Write, Glob, Grep, Agent
 ---
 
 ## Context
@@ -29,7 +29,7 @@ allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git b
    - main の `apps/api/src/db/schema.ts` と `apps/api/migrations` を読み、issue が必要とするテーブル・列・seed がもう main にあるかを確かめる
    - マイグレーションだけで完了する: そのまま進める。PR 本文は `Closes #<番号>` にする
    - マイグレーションとコードの両方が要り、main にまだない: この回はマイグレーションの PR だけを作り、Step 9 で止める。PR 本文は `Refs #<番号>` にする
-   - マイグレーションとコードの両方が要り、main にもうある（マイグレーションの PR のマージ後に呼ばれた）: コードの PR だけを作る。PR 本文は `Closes #<番号>` にする
+   - マイグレーションとコードの両方が要り、main にもうある（マイグレーションの PR のマージ後に呼ばれた）: Deploy の成功を確かめてから、コードの PR だけを作る。マイグレーションの PR のマージコミットを `gh pr view <PR番号> --json mergeCommit` で取り、`gh run list --workflow deploy.yml --branch main --json headSha,status,conclusion`（新しい順）で `headSha` が一致する実行を探す。それが `success` ならよい。`cancelled` なら（`concurrency` で間の実行が取り消されることがある）、一覧でそれより上（後）の実行が `success` ならよい（未適用のマイグレーションはそこで適用されている）。成功した実行がなく、失敗・実行中なら止めて報告する。PR 本文は `Closes #<番号>` にする
 5. インフラ（`infra/`）の変更が要るかを確かめる。要るなら `CLAUDE.md`「インフラを伴う変更」に従う
    - main の `infra/` を読み、issue が必要とするリソースがもう定義されているかを確かめる
    - インフラの PR の本文は常に `Refs #<番号>` にする（マージの時点ではまだ `tofu apply` されていない）
@@ -153,4 +153,4 @@ gh pr merge <番号> --auto --squash
 - レビューの回数、直さなかった imo・nits
 - 自動マージを予約したか。しなかった場合はその理由（高、must が残った、ブランチ保護がない など）
 - issue の範囲外で気づいたこと
-- マイグレーション・インフラの PR で、後に続く PR があるとき: そのことと、マージ後（インフラは人が `tofu apply` した後）に `/factory <issue の URL>` をもう一度呼べば次の PR を作ること
+- マイグレーション・インフラの PR で、後に続く PR があるとき: そのことと、マージ後（マイグレーションはその Deploy が成功した後、インフラは人が `tofu apply` した後）に `/factory <issue の URL>` をもう一度呼べば次の PR を作ること
