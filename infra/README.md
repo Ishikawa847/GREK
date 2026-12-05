@@ -39,7 +39,7 @@ state（`terraform.tfstate`）は v1 と同じく手元に置き、`encryption.t
    npx wrangler d1 migrations apply grek --remote -c apps/api/wrangler.jsonc
    ```
 
-7. **デプロイする**。web は Service Binding で api を参照するので、api を先にデプロイする
+7. **デプロイする**。web は Service Binding で api を参照するので、api を先にデプロイする。自動デプロイ（下記）を用意した後は、main へのマージでこの手順が自動で行われる
 
    ```bash
    npx wrangler deploy -c apps/api/wrangler.jsonc
@@ -48,6 +48,32 @@ state（`terraform.tfstate`）は v1 と同じく手元に置き、`encryption.t
 
 8. **公開先を書く**: 出てきた workers.dev の URL を `apps/web/wrangler.jsonc` の `vars.SITE_ORIGIN` に書いて PR にし、マージ後に web をもう一度デプロイする（OGP の画像 URL がこのオリジンになる）
 9. **確かめる**: 診断を一通り行い、結果ページの OGP、api に外から届かないこと（workers.dev の URL がないこと）を見る。**6回続けて送ると断られることは必ず確かめる**（判定が失敗したときやバインディングがないときは送信を通すので、制限が効いていないことはここでしか分からない）
+
+## 自動デプロイ（GitHub Actions）
+
+main にマージされると、`.github/workflows/deploy.yml` が動く。CI（lint・format・typecheck・test）を通したうえで、api → web の順にデプロイする。Actions の画面から手で動かすこともできる（`workflow_dispatch`）。
+
+### 準備（人が行う。1回だけ）
+
+1. **デプロイ専用の API トークンを作る**
+   - `tofu` 用のトークンとは分け、権限は **Workers Scripts: Edit** だけにする（D1 や Worker の器を作ることはしないので、`tofu` 用より狭くてよい）
+   - デプロイがエラーで止まったら、エラーに出た権限だけを足す
+2. **GitHub の Environment を作る**: リポジトリの Settings → Environments で `production` を作る
+   - Deployment branches を `main` だけにする
+3. **Environment `production` に登録する**
+   - Secret `CLOUDFLARE_API_TOKEN`: 1 のトークン（会話・ログ・リポジトリには書かない）
+   - Variable `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID
+4. Actions の画面で Deploy を手で動かし、成功することを確かめる
+
+### マイグレーション・インフラとの順序
+
+本番 D1 のマイグレーションは自動では適用しない（`REQUIREMENTS.md` 6章）。新しい列やテーブルを使うコードの PR は、次の順に進める。順序を守らないと、使う列のない D1 に向けたコードが自動で本番に出る。
+
+1. マイグレーションの PR をマージする
+2. 手順6のコマンドで本番に適用する
+3. コードの PR をマージする
+
+インフラも同じで、新しいリソースを使うコードの PR は、人が `tofu apply` を済ませてからマージする（`CLAUDE.md`「インフラを伴う変更」）。
 
 ## 手元での確認
 
