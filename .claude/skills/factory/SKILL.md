@@ -73,7 +73,7 @@ npm test
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
-本文の1行目は `Closes #<番号>` か `Refs #<番号>` のどちらか1つだけにする。`Refs` にするのは、後に続く PR があるマイグレーションの PR と、インフラの PR（常に）だけ（Step 1 の 4・5）。インフラの PR は「実装内容」の下に、人が実行する `tofu plan`・`tofu apply` の手順と、plan で作られる・変わる・消えるリソースの見込みを書く。`Closes` が残ると、その PR のマージで issue が閉じる。
+本文の1行目は `Closes #<番号>` か `Refs #<番号>` のどちらか1つだけにする。`Refs` にするのは、後に続く PR があるマイグレーションの PR と、インフラの PR（常に）だけ（Step 1 の 4・5）。インフラの PR は「実装内容」の下に、人が実行する `tofu plan`・`tofu apply` の手順と、plan で作られる・変わる・消えるリソースの見込みを書く。スキーマを変えるマイグレーションの PR は「実装内容」の下に「ER 図（変更後）」の節を作り、`CLAUDE.md`「マイグレーションを伴う変更」のとおりに Mermaid の `erDiagram` を載せる（`apps/api/src/db/schema.ts` から全テーブルを描く）。`Closes` が残ると、その PR のマージで issue が閉じる。
 
 ```bash
 git push -u origin <ブランチ名>
