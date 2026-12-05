@@ -26,6 +26,8 @@
     // workers.dev で公開する（api と違い、公開 URL を持つ）
     "workers_dev": true,
     "preview_urls": false,
+    // ログを残す。infra/main.tf の observability と合わせる（書かないと wrangler deploy のたびに無効に戻る）
+    "observability": { "enabled": true },
     "vars": {
         // 公開先のオリジン。OGP の画像 URL に使う（infra/README.md の「公開先を書く」）。空ならリクエストのホストから作る
         "SITE_ORIGIN": "https://grek-web.grek-app.workers.dev",
