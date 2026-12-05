@@ -51,6 +51,24 @@ export const types = sqliteTable('types', {
     sortOrder: integer('sort_order').notNull(),
 })
 
+// 結果画面に出すタイプごとの強み・弱み（#56）。並びは sort_order
+export const typeQualities = sqliteTable(
+    'type_qualities',
+    {
+        typeCode: text('type_code')
+            .notNull()
+            .references(() => types.code),
+        kind: text('kind', { enum: ['strength', 'weakness'] }).notNull(),
+        sortOrder: integer('sort_order').notNull(),
+        title: text('title').notNull(),
+        description: text('description').notNull(),
+    },
+    (table) => [
+        primaryKey({ columns: [table.typeCode, table.kind, table.sortOrder] }),
+        check('type_qualities_kind', sql`${table.kind} in ('strength', 'weakness')`),
+    ],
+)
+
 export const philosophers = sqliteTable('philosophers', {
     id: text('id').primaryKey(),
     name: text('name').notNull(),

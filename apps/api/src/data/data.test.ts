@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
 import { AXIS_IDS, nearestPhilosopher, typePoles, validateDefinitions, type Coordinate } from '@grek/core'
 import { AXES, POLE_DESCRIPTIONS } from './axes.ts'
+import { QUALITIES_PER_KIND, TYPE_QUALITIES } from './type-qualities.ts'
 import { PHILOSOPHERS } from './philosophers.ts'
 import { QUESTIONS } from './questions.ts'
 import { TYPES } from './types.ts'
@@ -171,6 +172,27 @@ describe('極の解説', () => {
         for (const { negative, positive } of Object.values(POLE_DESCRIPTIONS)) {
             expect(negative.trim()).not.toBe('')
             expect(positive.trim()).not.toBe('')
+        }
+    })
+})
+
+describe('強み・弱み', () => {
+    test('16タイプすべてに、決めた数の強み・弱みがある（タイプの順と同じ）', () => {
+        expect(Object.keys(TYPE_QUALITIES)).toEqual(TYPES.map((type) => type.code))
+        for (const { strengths, weaknesses } of Object.values(TYPE_QUALITIES)) {
+            expect(strengths).toHaveLength(QUALITIES_PER_KIND)
+            expect(weaknesses).toHaveLength(QUALITIES_PER_KIND)
+        }
+    })
+
+    test('見出しと説明は空でなく、見出しはタイプの中で重ならない', () => {
+        for (const { strengths, weaknesses } of Object.values(TYPE_QUALITIES)) {
+            const items = [...strengths, ...weaknesses]
+            for (const { title, description } of items) {
+                expect(title.trim()).not.toBe('')
+                expect(description.trim()).not.toBe('')
+            }
+            expect(new Set(items.map((item) => item.title)).size).toBe(items.length)
         }
     })
 })

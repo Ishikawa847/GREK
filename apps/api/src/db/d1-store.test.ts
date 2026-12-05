@@ -5,6 +5,7 @@ import { createApp } from '../app.ts'
 import { AXES, POLE_DESCRIPTIONS } from '../data/axes.ts'
 import { PHILOSOPHERS } from '../data/philosophers.ts'
 import { QUESTIONS } from '../data/questions.ts'
+import { TYPE_QUALITIES, type TypeQualities } from '../data/type-qualities.ts'
 import { TYPES } from '../data/types.ts'
 import worker from '../worker.ts'
 import { createD1Store } from './d1-store.ts'
@@ -42,6 +43,23 @@ describe('seed', () => {
         expect(await store.getPhilosophers()).toEqual(PHILOSOPHERS)
         expect(await store.getQuestions()).toEqual(QUESTIONS)
         expect(await store.getTypes()).toEqual(TYPES)
+    })
+
+    test('強み・弱みは src/data と同じ内容・同じ順で入っている', async () => {
+        const { results } = await env.DB.prepare(
+            `SELECT q.type_code, q.kind, q.title, q.description FROM type_qualities q
+             JOIN types t ON t.code = q.type_code ORDER BY t.sort_order, q.kind, q.sort_order`,
+        ).all<{ type_code: string; kind: 'strength' | 'weakness'; title: string; description: string }>()
+        const fromDb: Record<string, { strengths: unknown[]; weaknesses: unknown[] }> = {}
+        for (const row of results) {
+            const entry = (fromDb[row.type_code] ??= { strengths: [], weaknesses: [] })
+            entry[row.kind === 'strength' ? 'strengths' : 'weaknesses'].push({
+                title: row.title,
+                description: row.description,
+            })
+        }
+        expect(fromDb).toEqual(TYPE_QUALITIES satisfies Readonly<Record<string, TypeQualities>>)
+        expect(Object.keys(fromDb)).toEqual(Object.keys(TYPE_QUALITIES))
     })
 
     test('極の解説は src/data と同じ内容で入っている', async () => {
