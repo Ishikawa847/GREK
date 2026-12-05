@@ -8,7 +8,8 @@
     "build:worker": "opennextjs-cloudflare build",
     "preview": "opennextjs-cloudflare preview",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "og:generate": "node scripts/generate-og.ts"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

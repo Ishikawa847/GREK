@@ -206,7 +206,7 @@ web からは Hono RPC（`hc`）で型付きで呼ぶ。
 |---|---|---|
 | `/` | SSR | スタート画面 |
 | `/quiz` | SSR + Client | 設問は Server Component で取得し、回答の操作だけ Client Component |
-| `/result/[id]` | SSR | 結果。`generateMetadata` と `opengraph-image` で結果ごとの OGP を出す |
+| `/result/[id]` | SSR | 結果。`generateMetadata` で結果ごとのタイトル・説明・OGP を出す。OGP 画像はタイプ（16種類）だけで決まるので、リクエストごとには描かず、`apps/web/scripts/generate-og.ts` で `public/og/<コード>.png` に事前に作って配る（Workers の無料プランの CPU 時間に収めるため） |
 
 画面は v1 の `src/components` を流用せず書き直す。全問必須（v1 と同じ）。
 
