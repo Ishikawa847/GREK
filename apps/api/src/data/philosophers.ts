@@ -116,7 +116,7 @@ export const PHILOSOPHERS = [
         coordinate: { good: 2, knowledge: -2, society: 2, stance: -2 },
         description: '『英雄伝』『食卓歓談集』を著し、故郷の公職とデルポイの神官を務めたプラトン派',
         image: 'plutarch',
-        quote: '精神は満たされるべき器ではなく、燃え上がらせるべき火である',
+        quote: '精神は、器のように満たすものではなく、薪のように火をつけるものである',
     },
     {
         id: 'protagoras',

@@ -13,24 +13,7 @@ export type Axis = {
     defaultPole: Pole
 }
 export type Coordinate = Record<AxisId, number>
-export const PHILOSOPHER_IDS = [
-    'socrates',
-    'plato',
-    'aristotle',
-    'epicurus',
-    'diogenes',
-    'zeno',
-    'pythagoras',
-    'pyrrho',
-    'heraclitus',
-    'crates',
-    'democritus',
-    'timon',
-    'plutarch',
-    'protagoras',
-    'aristippus',
-    'thales',
-] as const
+export const PHILOSOPHER_IDS = ['socrates', 'plato', 'aristotle', 'epicurus', 'diogenes', 'zeno'] as const
 export type PhilosopherId = (typeof PHILOSOPHER_IDS)[number]
 // 1問で1軸だけを測る7段階評価の設問
 export type Question = {

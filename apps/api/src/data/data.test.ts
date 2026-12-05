@@ -117,6 +117,7 @@ describe('マスタデータ', () => {
         expect(actual).toEqual(PHILOSOPHER_OF_TYPE)
     })
 
+    // 符号だけでなく、実際の選び方（距離）でもタイプの人物が選ばれることを見る
     test('各タイプの中心（各軸 ±1.5）でいちばん近い哲学者は、そのタイプの哲学者', () => {
         for (const type of TYPES) {
             const center = Object.fromEntries(
