@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 // OGP 画像はタイプ（16種類）だけで決まるので、scripts/generate-og.ts で public/og に事前に作る（REQUIREMENTS.md 7.2）
 export const OG_SIZE = { width: 1200, height: 630 } as const
 
-export const SITE_NAME = 'manteia'
+export const SITE_NAME = 'GREK'
 
 export const ogImagePath = (code: string): string => {
     // パスに入れるので、タイプコードの形（大文字4文字）だけを受け付ける

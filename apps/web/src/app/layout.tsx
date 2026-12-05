@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import './globals.css'
 
 export const metadata: Metadata = {
-    title: 'manteia — 古代ギリシャ哲学者診断',
+    title: 'GREK — 古代ギリシャ哲学者診断',
     description: '20の問いに答えて、あなたの考え方に近い古代ギリシャの哲学者を見つける',
 }
 

@@ -42,11 +42,11 @@ describe('resultMetadata', () => {
 
     test('タイトルと説明を結果ごとに出し、OGP 画像はタイプの画像を指す', () => {
         const metadata = resultMetadata(type, 'https://example.com')
-        expect(metadata.title).toBe('あなたは「市場の実験家」（HEPS）｜manteia')
+        expect(metadata.title).toBe('あなたは「市場の実験家」（HEPS）｜GREK')
         expect(metadata.description).toBe(type.description)
         expect(metadata.metadataBase?.toString()).toBe('https://example.com/')
         expect(metadata.openGraph).toMatchObject({
-            title: 'あなたは「市場の実験家」（HEPS）｜manteia',
+            title: 'あなたは「市場の実験家」（HEPS）｜GREK',
             description: type.description,
             images: [{ url: '/og/HEPS.png', ...OG_SIZE, alt: '市場の実験家（HEPS）' }],
         })
