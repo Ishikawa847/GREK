@@ -7,18 +7,22 @@ import { createElement as h } from 'react'
 import { ImageResponse } from 'next/og.js'
 import { TYPES } from '../../api/src/data/types.ts'
 import { AXES } from '../../api/src/data/axes.ts'
-import { OG_SIZE, SITE_NAME, ogImagePath } from '../src/lib/og.ts'
+import { OG_SIZE, SITE_NAME } from '../src/lib/og.ts'
 
 const TAGLINE = 'あなたの考え方に近い古代ギリシャの哲学者は？'
 
 // 画像に描く文字だけを含むフォントを Google Fonts（Noto Serif JP、OFL）から取る。実行時ではなく、このスクリプトを動かすときだけ使う
 const loadFont = async (text: string): Promise<ArrayBuffer> => {
-    const css = await (
-        await fetch(`https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&text=${encodeURIComponent(text)}`)
-    ).text()
+    const cssRes = await fetch(
+        `https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&text=${encodeURIComponent(text)}`,
+    )
+    if (!cssRes.ok) throw new Error(`failed to load Google Fonts CSS: ${cssRes.status}`)
+    const css = await cssRes.text()
     const url = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/)?.[1]
     if (!url) throw new Error('font url not found in Google Fonts CSS')
-    return (await fetch(url)).arrayBuffer()
+    const fontRes = await fetch(url)
+    if (!fontRes.ok) throw new Error(`failed to load font: ${fontRes.status}`)
+    return fontRes.arrayBuffer()
 }
 
 // 4文字それぞれの極の名前（例: H 快楽・平静）
@@ -60,9 +64,9 @@ for (const type of TYPES) {
         ...OG_SIZE,
         fonts: [{ name: 'Noto Serif JP', data: font, weight: 700, style: 'normal' }],
     })
-    writeFileSync(
-        join(import.meta.dirname, '../public', ogImagePath(type.code)),
-        Buffer.from(await image.arrayBuffer()),
-    )
+    writeFileSync(join(outDir, `${type.code}.png`), Buffer.from(await image.arrayBuffer()))
 }
+// どのタイプ名で描いたかを残す。テストで今の TYPES と比べ、名前を変えて作り直し忘れたら落とす
+const manifest = Object.fromEntries(TYPES.map((type) => [type.code, type.name]))
+writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 console.log(`wrote ${TYPES.length} images to ${outDir}`)

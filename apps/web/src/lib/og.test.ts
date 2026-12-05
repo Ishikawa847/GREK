@@ -17,6 +17,15 @@ describe('OGP 画像（public/og）', () => {
     })
 })
 
+describe('OGP 画像の作り直し忘れ', () => {
+    test('画像を描いたときのタイプ名が、今の TYPES と同じ（違えば npm run og:generate -w apps/web）', () => {
+        const manifest: unknown = JSON.parse(
+            readFileSync(join(import.meta.dirname, '../../public/og/manifest.json'), 'utf-8'),
+        )
+        expect(manifest).toEqual(Object.fromEntries(TYPES.map((type) => [type.code, type.name])))
+    })
+})
+
 describe('ogImagePath', () => {
     test('タイプコードから画像のパスを作る', () => {
         expect(ogImagePath('HEPS')).toBe('/og/HEPS.png')

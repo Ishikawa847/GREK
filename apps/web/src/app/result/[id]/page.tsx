@@ -20,12 +20,19 @@ const getResult = cache(async (id: string) => {
     return res.json()
 })
 
-// OGP の画像 URL は絶対 URL にする。公開先のドメインは #12 で決まるので、リクエストのホストから作る
+// OGP の画像 URL は絶対 URL にする。公開先のドメインは #12 で決まるので、それまでの暫定としてリクエストのホストから作る
+// （#12 で固定のオリジンに置き換える）。Host はリクエスト側が決める値なので、URL にならなければ localhost にする
 const requestOrigin = async (): Promise<string> => {
     const headerList = await headers()
     const host = headerList.get('host') ?? 'localhost'
-    const proto = headerList.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
-    return `${proto}://${host}`
+    const forwarded = headerList.get('x-forwarded-proto')
+    const proto =
+        forwarded === 'http' || forwarded === 'https' ? forwarded : host.startsWith('localhost') ? 'http' : 'https'
+    try {
+        return new URL(`${proto}://${host}`).origin
+    } catch {
+        return 'http://localhost'
+    }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
