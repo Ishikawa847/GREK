@@ -27,7 +27,7 @@
     "workers_dev": true,
     "preview_urls": false,
     "vars": {
-        // 公開先のオリジン。最初のデプロイで workers.dev の URL が分かったら書く（infra/README.md）。空ならリクエストのホストから作る
-        "SITE_ORIGIN": "",
+        // 公開先のオリジン。OGP の画像 URL に使う（infra/README.md の「公開先を書く」）。空ならリクエストのホストから作る
+        "SITE_ORIGIN": "https://grek-web.grek-app.workers.dev",
     },
 }
