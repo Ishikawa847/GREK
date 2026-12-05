@@ -10,8 +10,8 @@
         {
             "binding": "DB",
             "database_name": "grek",
-            // 本番の D1 は #12 で OpenTofu で作り、その id に置き換える。ローカルでは使われない
-            "database_id": "00000000-0000-0000-0000-000000000000",
+            // 本番の D1（infra/ の cloudflare_d1_database.grek、`tofu output d1_database_id`）。ローカルでは使われない
+            "database_id": "01760876-533a-424f-90b7-4bec7fde253c",
             "migrations_dir": "migrations",
         },
     ],
