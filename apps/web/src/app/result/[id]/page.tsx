@@ -7,7 +7,7 @@ import { cache } from 'react'
 import { api } from '@/lib/api'
 import { resultMetadata } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
-import { typeShare } from '@/lib/stats'
+import { loadStats, typeShare } from '@/lib/stats'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,18 +36,6 @@ const requestOrigin = async (): Promise<string> => {
     }
 }
 
-// 全体の集計。取れなくても結果は出したいので、失敗したら比率を出さない（null）
-const getStats = async () => {
-    try {
-        const res = await api().stats.$get()
-        if (!res.ok) throw new Error(`failed to load stats: ${res.status}`)
-        return await res.json()
-    } catch (error) {
-        console.error(error)
-        return null
-    }
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params
     const result = await getResult(id)
@@ -56,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ResultPage({ params }: Props) {
     const { id } = await params
-    const [result, stats] = await Promise.all([getResult(id), getStats()])
+    const [result, stats] = await Promise.all([getResult(id), loadStats(() => api().stats.$get())])
     const share = stats && typeShare(stats, result.type.code)
     const image = philosopherImage(result.philosopher.imageKey)
 
