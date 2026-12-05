@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
 import { AXIS_IDS, nearestPhilosopher, typePoles, validateDefinitions, type Coordinate } from '@grek/core'
-import { AXES } from './axes.ts'
+import { AXES, POLE_DESCRIPTIONS } from './axes.ts'
 import { PHILOSOPHERS } from './philosophers.ts'
 import { QUESTIONS } from './questions.ts'
 import { TYPES } from './types.ts'
@@ -161,6 +161,16 @@ describe('マスタデータ', () => {
             for (const value of Object.values(philosopher.coordinate)) {
                 expect(Number.isInteger(value) && Math.abs(value) <= 3).toBe(true)
             }
+        }
+    })
+})
+
+describe('極の解説', () => {
+    test('4軸の両極に、空でない解説がある', () => {
+        expect(Object.keys(POLE_DESCRIPTIONS)).toEqual(AXES.map((axis) => axis.id))
+        for (const { negative, positive } of Object.values(POLE_DESCRIPTIONS)) {
+            expect(negative.trim()).not.toBe('')
+            expect(positive.trim()).not.toBe('')
         }
     })
 })

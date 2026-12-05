@@ -2,7 +2,7 @@ import { applyD1Migrations, createExecutionContext, waitOnExecutionContext } fro
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { createApp } from '../app.ts'
-import { AXES } from '../data/axes.ts'
+import { AXES, POLE_DESCRIPTIONS } from '../data/axes.ts'
 import { PHILOSOPHERS } from '../data/philosophers.ts'
 import { QUESTIONS } from '../data/questions.ts'
 import { TYPES } from '../data/types.ts'
@@ -42,6 +42,21 @@ describe('seed', () => {
         expect(await store.getPhilosophers()).toEqual(PHILOSOPHERS)
         expect(await store.getQuestions()).toEqual(QUESTIONS)
         expect(await store.getTypes()).toEqual(TYPES)
+    })
+
+    test('極の解説は src/data と同じ内容で入っている', async () => {
+        const { results } = await env.DB.prepare(
+            'SELECT id, negative_description, positive_description FROM axes ORDER BY sort_order',
+        ).all<{ id: string; negative_description: string; positive_description: string }>()
+        expect(
+            Object.fromEntries(
+                results.map((row) => [
+                    row.id,
+                    { negative: row.negative_description, positive: row.positive_description },
+                ]),
+            ),
+        ).toEqual(POLE_DESCRIPTIONS)
+        expect(Object.keys(POLE_DESCRIPTIONS)).toEqual(AXES.map((axis) => axis.id))
     })
 })
 

@@ -14,6 +14,9 @@ export const axes = sqliteTable(
         positiveCode: text('positive_code').notNull(),
         defaultPole: text('default_pole', { enum: ['negative', 'positive'] }).notNull(),
         sortOrder: integer('sort_order').notNull(),
+        // 結果画面の「性格特性」で出す極の解説（#55）。既存の行に列を足すため、既定値は空文字
+        negativeDescription: text('negative_description').notNull().default(''),
+        positiveDescription: text('positive_description').notNull().default(''),
     },
     (table) => [check('axes_default_pole', sql`${table.defaultPole} in ('negative', 'positive')`)],
 )
