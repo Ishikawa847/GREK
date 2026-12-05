@@ -2,7 +2,7 @@
 name: factory
 description: GitHub issue の URL を受け取り、ブランチ作成・実装・テスト・PR 作成・Sonnet サブエージェントによるレビューと修正・リスク判定・自動マージの予約までを人に確認せずに進める。「/factory <issue URL>」で使う。
 argument-hint: <issue の URL>
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git branch:*), Bash(git switch:*), Bash(git pull:*), Bash(git add:*), Bash(git commit:*), Bash(git push -u origin:*), Bash(git push origin:*), Bash(gh issue view:*), Bash(gh pr create:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr edit:*), Bash(gh pr checks:*), Bash(gh pr merge --auto --squash:*), Bash(gh label list:*), Bash(npm run lint:*), Bash(npm test:*), Bash(npm ci:*), Read, Edit, Write, Glob, Grep, Agent
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git branch:*), Bash(git switch:*), Bash(git pull:*), Bash(git add:*), Bash(git commit:*), Bash(git push -u origin:*), Bash(git push origin:*), Bash(gh issue view:*), Bash(gh pr create:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr edit:*), Bash(gh pr checks:*), Bash(gh run list:*), Bash(gh pr merge --auto --squash:*), Bash(gh label list:*), Bash(npm run lint:*), Bash(npm test:*), Bash(npm ci:*), Read, Edit, Write, Glob, Grep, Agent
 ---
 
 ## Context
