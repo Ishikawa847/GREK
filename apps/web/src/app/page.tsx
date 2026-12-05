@@ -5,7 +5,7 @@ import logo from '@/assets/logo.png'
 export default function StartPage() {
     return (
         <div className="center">
-            <Image src={logo} alt="manteia" width={240} priority />
+            <Image src={logo} alt="GREK" width={240} priority />
             <h1>あなたはどの古代ギリシャ哲学者？</h1>
             <p className="muted">
                 20の問いに、どのくらい当てはまるかを7段階で答えてください。
