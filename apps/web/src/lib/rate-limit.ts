@@ -5,7 +5,12 @@ export type RateLimiter = { limit: (options: { key: string }) => Promise<{ succe
 
 export const submitLimitKey = (headers: Headers): string => `submit:${headers.get('cf-connecting-ip') ?? 'unknown'}`
 
-export const allowSubmit = async (limiter: RateLimiter, key: string): Promise<boolean> => {
+export const allowSubmit = async (limiter: RateLimiter | undefined, key: string): Promise<boolean> => {
+    if (!limiter) {
+        // wrangler.jsonc の ratelimits の設定漏れ。制限が効いていないことに気づけるよう、判定の失敗とは別の文言にする
+        console.error('rate limit binding SUBMIT_LIMITER is missing')
+        return true
+    }
     try {
         return (await limiter.limit({ key })).success
     } catch (error) {

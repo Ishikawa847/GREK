@@ -39,7 +39,8 @@ export const siteOrigin = (configured: string | undefined, headers: Headers): st
         try {
             return new URL(configured).origin
         } catch {
-            // 設定の誤り。リクエストから作る
+            // 設定の誤り。気づけるようにログに出し、リクエストから作る
+            console.warn('SITE_ORIGIN is not a valid URL')
         }
     }
     const host = headers.get('host') ?? 'localhost'

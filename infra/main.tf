@@ -26,7 +26,7 @@ resource "cloudflare_worker" "api" {
   }
 }
 
-# web: まずは workers.dev で公開する（独自ドメインは後から足す）
+# web: まずは workers.dev で公開する（独自ドメインは後から足す）。apps/web/wrangler.jsonc の workers_dev・preview_urls と合わせる
 resource "cloudflare_worker" "web" {
   account_id = var.account_id
   name       = "grek-web"

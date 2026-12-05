@@ -18,7 +18,8 @@ state（`terraform.tfstate`）は v1 と同じく手元に置き、`encryption.t
    - Workers Scripts: Edit、D1: Edit、Account Settings: Read
    - wrangler で必要な権限が足りなければ、そのときのエラーに出た権限だけを足す
 2. **Rate Limiting が無料プランで使えるかを確かめる**（Cloudflare のドキュメント・料金ページ）。使えなければ、ここで止めて相談する
-3. **器を作る**
+3. **workers.dev のサブドメインを確かめる**: Cloudflare のダッシュボードの Workers で、アカウントの workers.dev サブドメインが登録済みかを見る。web の workers.dev を有効にするのに要る（未登録なら登録する）
+4. **器を作る**
 
    ```bash
    cd infra
@@ -31,22 +32,22 @@ state（`terraform.tfstate`）は v1 と同じく手元に置き、`encryption.t
    tofu output d1_database_id
    ```
 
-4. **D1 の id を書く**: `tofu output d1_database_id` の値を `apps/api/wrangler.jsonc` の `database_id` に書いて PR にする（id は秘密の情報ではない）
-5. **マイグレーションを本番の D1 に適用する**（適用した後は 0001 を書き換えない。`REQUIREMENTS.md` 6章）
+5. **D1 の id を書く**: `tofu output d1_database_id` の値を `apps/api/wrangler.jsonc` の `database_id` に書いて PR にする（id は秘密の情報ではない）
+6. **マイグレーションを本番の D1 に適用する**（適用した後は 0001 を書き換えない。`REQUIREMENTS.md` 6章）
 
    ```bash
    npx wrangler d1 migrations apply grek --remote -c apps/api/wrangler.jsonc
    ```
 
-6. **デプロイする**。web は Service Binding で api を参照するので、api を先にデプロイする
+7. **デプロイする**。web は Service Binding で api を参照するので、api を先にデプロイする
 
    ```bash
    npx wrangler deploy -c apps/api/wrangler.jsonc
    cd apps/web && npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy
    ```
 
-7. **公開先を書く**: 出てきた workers.dev の URL を `apps/web/wrangler.jsonc` の `vars.SITE_ORIGIN` に書いて PR にし、マージ後に web をもう一度デプロイする（OGP の画像 URL がこのオリジンになる）
-8. **確かめる**: 診断を一通り行い、結果ページの OGP、api に外から届かないこと（workers.dev の URL がないこと）、6回続けて送ると断られることを見る
+8. **公開先を書く**: 出てきた workers.dev の URL を `apps/web/wrangler.jsonc` の `vars.SITE_ORIGIN` に書いて PR にし、マージ後に web をもう一度デプロイする（OGP の画像 URL がこのオリジンになる）
+9. **確かめる**: 診断を一通り行い、結果ページの OGP、api に外から届かないこと（workers.dev の URL がないこと）を見る。**6回続けて送ると断られることは必ず確かめる**（判定が失敗したときやバインディングがないときは送信を通すので、制限が効いていないことはここでしか分からない）
 
 ## 手元での確認
 

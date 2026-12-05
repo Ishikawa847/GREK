@@ -22,6 +22,12 @@ describe('allowSubmit', () => {
         expect(await allowSubmit({ limit: async () => ({ success: false }) }, 'submit:x')).toBe(false)
     })
 
+    test('バインディングがない（設定漏れ）ときは送信を通し、そのことをログに出す', async () => {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+        expect(await allowSubmit(undefined, 'submit:x')).toBe(true)
+        expect(error).toHaveBeenCalledWith('rate limit binding SUBMIT_LIMITER is missing')
+    })
+
     test('制限の判定に失敗したら送信を通す（制限のせいで診断できなくならないようにする）', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {})
         const limit = async (): Promise<{ success: boolean }> => {

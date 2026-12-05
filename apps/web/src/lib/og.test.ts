@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { TYPES } from '../../../api/src/data/types.ts'
 import { OG_SIZE, ogImagePath, resultMetadata, siteOrigin } from './og.ts'
 
@@ -66,7 +66,9 @@ describe('siteOrigin', () => {
     test('SITE_ORIGIN が空か URL でなければ、リクエストのホストから作る', () => {
         expect(siteOrigin('', request)).toBe('https://example.workers.dev')
         expect(siteOrigin(undefined, request)).toBe('https://example.workers.dev')
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         expect(siteOrigin('not a url', request)).toBe('https://example.workers.dev')
+        expect(warn).toHaveBeenCalledWith('SITE_ORIGIN is not a valid URL')
     })
 
     test('proto は http と https だけを受け付け、localhost は http にする', () => {

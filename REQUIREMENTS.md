@@ -213,7 +213,9 @@ web からは Hono RPC（`hc`）で型付きで呼ぶ。
 ### 7.3 送信の制限
 
 - web の Worker で、回答の送信（Server Action）に Cloudflare の Rate Limiting をかける。IP アドレスは制限の判定にだけ使い、保存しない
-- しきい値は IP アドレスごとに60秒に5回（`apps/web/wrangler.jsonc` の `ratelimits`）。超えたら api に送らずに断る。制限の判定そのものが失敗したときは送信を通す（制限のせいで診断できなくならないようにする）
+- しきい値は IP アドレスごとに60秒に5回（`apps/web/wrangler.jsonc` の `ratelimits`）。超えたら api に送らずに断る。Cloudflare の Rate Limiting は拠点ごとに数えるので、厳密な回数ではなく概算になる
+- IP アドレスは `cf-connecting-ip` から取る。取れないとき（ローカルの `next dev` など）は共通のキーで数える
+- 制限の判定そのものが失敗したとき・バインディングがないときは送信を通す（制限のせいで診断できなくならないようにする）。ログに残し、デプロイ後に制限が効くことを確かめる
 - 無料枠で使えるかは、デプロイの前に人が確かめる（`infra/README.md`）
 - Turnstile は最初は入れない。集計の偏りなど乱用が見えたら追加する
 
