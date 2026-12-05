@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { api } from '@/lib/api'
-import type { AnswerInput } from '@/lib/quiz'
+import { submitErrorMessage, type AnswerInput } from '@/lib/quiz'
 
 export type SubmitResult = { error: string }
 
@@ -13,10 +13,6 @@ export async function submitAnswers(answers: AnswerInput[]): Promise<SubmitResul
         const { id } = await res.json()
         redirect(`/result/${id}`)
     }
-    if (res.status === 400) {
-        const body = (await res.json()) as { error?: string }
-        if (body.error === 'missing') return { error: 'すべての問いに答えてください。' }
-        if (body.error === 'unknown') return { error: '問いが更新されました。ページを読み込み直してください。' }
-    }
-    return { error: '送信できませんでした。時間をおいて、もう一度お試しください。' }
+    const body = (await res.json().catch(() => ({}))) as { error?: unknown }
+    return { error: submitErrorMessage(res.status, body.error) }
 }

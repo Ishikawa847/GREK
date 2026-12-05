@@ -26,7 +26,9 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
 
             <h2>4つの軸</h2>
             {result.axes.map((axis) => {
-                const percent = result.percents[axis.id as keyof typeof result.percents]
+                const percent: unknown = (result.percents as Record<string, unknown>)[axis.id]
+                // axes と percents の軸がずれていたら、NaN% を出さずにエラーにする
+                if (typeof percent !== 'number') throw new Error(`percent not found for axis ${axis.id}`)
                 return (
                     <div key={axis.id} className="card">
                         <strong>{axis.name}</strong>

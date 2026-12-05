@@ -1,9 +1,9 @@
 // 設問画面の回答の扱い。7段階の値は -3〜+3（REQUIREMENTS.md 3.1）
 export const CHOICES = [
-    { value: -3, label: 'まったく当てはまらない' },
+    { value: -3, label: '全く当てはまらない' },
     { value: -2, label: '当てはまらない' },
-    { value: -1, label: 'あまり当てはまらない' },
-    { value: 0, label: 'どちらともいえない' },
+    { value: -1, label: 'やや当てはまらない' },
+    { value: 0, label: 'どちらでもない' },
     { value: 1, label: 'やや当てはまる' },
     { value: 2, label: '当てはまる' },
     { value: 3, label: 'とても当てはまる' },
@@ -25,4 +25,11 @@ export const toAnswers = (questions: readonly { id: string }[], values: Values):
         answers.push({ questionId: question.id, value })
     }
     return answers
+}
+
+// api の応答（201 以外）を利用者向けの文言にする。理由は api が返す error（core の InvalidAnswersReason など）
+export const submitErrorMessage = (status: number, error: unknown): string => {
+    if (status === 400 && error === 'missing') return 'すべての問いに答えてください。'
+    if (status === 400 && error === 'unknown') return '問いが更新されました。ページを読み込み直してください。'
+    return '送信できませんでした。時間をおいて、もう一度お試しください。'
 }
