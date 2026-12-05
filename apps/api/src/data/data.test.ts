@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
-import { AXIS_IDS, validateDefinitions } from '@grek/core'
+import { AXIS_IDS, nearestPhilosopher, validateDefinitions, type Coordinate } from '@grek/core'
 import { AXES } from './axes.ts'
 import { PHILOSOPHERS } from './philosophers.ts'
 import { QUESTIONS } from './questions.ts'
@@ -81,6 +81,59 @@ describe('マスタデータ', () => {
     test('軸ごとの設問数がそろっている', () => {
         const counts = AXIS_IDS.map((axisId) => QUESTIONS.filter((question) => question.axis === axisId).length)
         expect(new Set(counts).size).toBe(1)
+    })
+
+    // 16タイプと哲学者は1対1（#47）。各軸の座標は ±2 にそろえ、座標の符号でタイプが決まるようにする
+    const PHILOSOPHER_OF_TYPE: Record<string, string> = {
+        ATLK: 'pythagoras',
+        ATLS: 'pyrrho',
+        ATPK: 'plato',
+        ATPS: 'socrates',
+        AELK: 'heraclitus',
+        AELS: 'diogenes',
+        AEPK: 'zeno',
+        AEPS: 'crates',
+        HTLK: 'democritus',
+        HTLS: 'timon',
+        HTPK: 'plutarch',
+        HTPS: 'protagoras',
+        HELK: 'epicurus',
+        HELS: 'aristippus',
+        HEPK: 'aristotle',
+        HEPS: 'thales',
+    }
+    // 座標は ±2 なので 0 にはならない（0 の扱いは #50）
+    const typeCodeOf = (coordinate: Coordinate) =>
+        AXES.map((axis) => (coordinate[axis.id] < 0 ? axis.negativeCode : axis.positiveCode)).join('')
+
+    test('哲学者は16人で、各軸の座標は ±2', () => {
+        expect(PHILOSOPHERS).toHaveLength(16)
+        for (const philosopher of PHILOSOPHERS) {
+            for (const value of Object.values(philosopher.coordinate)) expect(Math.abs(value), philosopher.id).toBe(2)
+        }
+    })
+
+    test('座標の符号から決まるタイプが、タイプごとに決めた哲学者と一致する', () => {
+        const actual = Object.fromEntries(PHILOSOPHERS.map((p) => [typeCodeOf(p.coordinate), p.id]))
+        expect(actual).toEqual(PHILOSOPHER_OF_TYPE)
+    })
+
+    // 符号だけでなく、実際の選び方（距離）でもタイプの人物が選ばれることを見る。各軸の強さ 1〜3 のすべての組み合わせで試す
+    test('タイプの範囲のどの点でも、いちばん近い哲学者はそのタイプの哲学者', () => {
+        const strengths = [1, 2, 3]
+        for (const type of TYPES) {
+            const signs = AXES.map((axis, index) => (type.code[index] === axis.negativeCode ? -1 : 1))
+            const points = signs.reduce<number[][]>(
+                (prefixes, sign) => prefixes.flatMap((p) => strengths.map((v) => [...p, sign * v])),
+                [[]],
+            )
+            for (const point of points) {
+                const target = Object.fromEntries(AXES.map((axis, index) => [axis.id, point[index]])) as Coordinate
+                expect(nearestPhilosopher(target, PHILOSOPHERS), `${type.code} ${point.join(',')}`).toBe(
+                    PHILOSOPHER_OF_TYPE[type.code],
+                )
+            }
+        }
     })
 
     test('哲学者の id は重複せず、座標は -3〜+3 の整数', () => {

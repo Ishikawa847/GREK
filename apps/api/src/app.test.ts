@@ -136,8 +136,8 @@ describe('GET /diagnoses/:id', () => {
         const body = (await res.json()) as Record<string, unknown>
         expect(body.type).toEqual({ code: 'HEPS', name: '市場の実験家', description: expect.any(String) })
         expect(body.percents).toEqual({ good: 100, knowledge: 100, society: 100, stance: 100 })
-        // 座標 (3, 3, 3, 3) に最も近いのはアリストテレス (0, 3, 3, -1)
-        expect(body.philosopher).toMatchObject({ id: 'aristotle', name: 'アリストテレス', imageKey: 'aristotle' })
+        // 座標 (3, 3, 3, 3) に最も近いのは HEPS のタレス (2, 2, 2, 2)
+        expect(body.philosopher).toMatchObject({ id: 'thales', name: 'タレス', imageKey: 'thales' })
     })
 
     test('全問「どちらでもない」なら 50% と既定の極 ATPS', async () => {
