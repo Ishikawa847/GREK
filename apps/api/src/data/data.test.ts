@@ -102,6 +102,7 @@ describe('マスタデータ', () => {
         HEPK: 'aristotle',
         HEPS: 'thales',
     }
+    // 座標は ±2 なので 0 にはならない（0 の扱いは #50）
     const typeCodeOf = (coordinate: Coordinate) =>
         AXES.map((axis) => (coordinate[axis.id] < 0 ? axis.negativeCode : axis.positiveCode)).join('')
 
@@ -117,13 +118,21 @@ describe('マスタデータ', () => {
         expect(actual).toEqual(PHILOSOPHER_OF_TYPE)
     })
 
-    // 符号だけでなく、実際の選び方（距離）でもタイプの人物が選ばれることを見る
-    test('各タイプの中心（各軸 ±1.5）でいちばん近い哲学者は、そのタイプの哲学者', () => {
+    // 符号だけでなく、実際の選び方（距離）でもタイプの人物が選ばれることを見る。各軸の強さ 1〜3 のすべての組み合わせで試す
+    test('タイプの範囲のどの点でも、いちばん近い哲学者はそのタイプの哲学者', () => {
+        const strengths = [1, 2, 3]
         for (const type of TYPES) {
-            const center = Object.fromEntries(
-                AXES.map((axis, index) => [axis.id, type.code[index] === axis.negativeCode ? -1.5 : 1.5]),
-            ) as Coordinate
-            expect(nearestPhilosopher(center, PHILOSOPHERS), type.code).toBe(PHILOSOPHER_OF_TYPE[type.code])
+            const signs = AXES.map((axis, index) => (type.code[index] === axis.negativeCode ? -1 : 1))
+            const points = signs.reduce<number[][]>(
+                (prefixes, sign) => prefixes.flatMap((p) => strengths.map((v) => [...p, sign * v])),
+                [[]],
+            )
+            for (const point of points) {
+                const target = Object.fromEntries(AXES.map((axis, index) => [axis.id, point[index]])) as Coordinate
+                expect(nearestPhilosopher(target, PHILOSOPHERS), `${type.code} ${point.join(',')}`).toBe(
+                    PHILOSOPHER_OF_TYPE[type.code],
+                )
+            }
         }
     })
 

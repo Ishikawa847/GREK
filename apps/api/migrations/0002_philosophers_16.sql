@@ -25,7 +25,7 @@ INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `ima
 --> statement-breakpoint
 INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('timon', 'ティモン（プレイウス）', '懐疑派', 'ピュロンの教えを風刺詩に託して広めた懐疑派の詩人哲学者', '現れているものは、どこへ行っても力を持つ', 'timon', 2, -2, -2, 2, 12);
 --> statement-breakpoint
-INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('plutarch', 'プルタルコス', 'プラトン派', '『英雄伝』『食卓歓談集』を著し、故郷の公職とデルポイの神官を務めたプラトン派', '精神は、器のように満たすものではなく、薪のように火をつけるものである', 'plutarch', 2, -2, 2, -2, 13);
+INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('plutarch', 'プルタルコス', 'プラトン派', '『英雄伝』『食卓歓談集』を著し、故郷の公職とデルポイの神官を務めたプラトン派の哲学者', '精神は、器のように満たすものではなく、薪のように火をつけるものである', 'plutarch', 2, -2, 2, -2, 13);
 --> statement-breakpoint
 INSERT INTO `philosophers` (`id`, `name`, `school`, `description`, `quote`, `image_key`, `coord_good`, `coord_knowledge`, `coord_society`, `coord_stance`, `sort_order`) VALUES ('protagoras', 'プロタゴラス', 'ソフィスト', '人間を万物の尺度とし、弁論と徳を教えたソフィスト', '人間は万物の尺度である', 'protagoras', 2, -2, 2, 2, 14);
 --> statement-breakpoint

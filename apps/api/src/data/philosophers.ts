@@ -114,7 +114,7 @@ export const PHILOSOPHERS = [
         name: 'プルタルコス',
         school: 'プラトン派',
         coordinate: { good: 2, knowledge: -2, society: 2, stance: -2 },
-        description: '『英雄伝』『食卓歓談集』を著し、故郷の公職とデルポイの神官を務めたプラトン派',
+        description: '『英雄伝』『食卓歓談集』を著し、故郷の公職とデルポイの神官を務めたプラトン派の哲学者',
         image: 'plutarch',
         quote: '精神は、器のように満たすものではなく、薪のように火をつけるものである',
     },
