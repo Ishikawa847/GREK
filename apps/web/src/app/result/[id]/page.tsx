@@ -9,6 +9,7 @@ import { api } from '@/lib/api'
 import { resultMetadata, siteOrigin } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
 import { loadStats, typeShare } from '@/lib/stats'
+import { typeLetters } from '@/lib/type-letters'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,27 +51,36 @@ export default async function ResultPage({ params }: Props) {
     const [result, stats] = await Promise.all([getResult(id), loadStats(() => api().stats.$get())])
     const share = stats && typeShare(stats, result.type.code)
     const image = philosopherImage(result.philosopher.imageKey)
+    const letters = typeLetters(result.axes, result.traits)
 
     return (
         <>
-            {/* ページの最初の見出しはタイプ名（h1）にしたいので、ここは「あなたのタイプ」と同じ添え書きにする */}
-            <p className="center muted">あなたに近い哲学者</p>
-            <div className="card philosopher">
-                {image && <Image src={image} alt={result.philosopher.name} />}
-                <div>
+            {/* 結果の発表（ヒーロー）。哲学者とタイプを大きく出し、スマホでも1画面目にタイプ名まで入れる */}
+            <section className="hero">
+                {/* ページの最初の見出しはタイプ名（h1）にしたいので、ここは見出しではなく添え書きにする */}
+                <p className="hero-eyebrow">あなたに近い哲学者</p>
+                {image && (
+                    <div className="hero-portrait">
+                        <Image src={image} alt={result.philosopher.name} />
+                    </div>
+                )}
+                <p className="hero-name">
                     <strong>{result.philosopher.name}</strong>
-                    {result.philosopher.school && <span className="muted">（{result.philosopher.school}）</span>}
-                    <p>{result.philosopher.description}</p>
-                    <blockquote className="muted">「{result.philosopher.quote}」</blockquote>
-                </div>
-            </div>
-
-            <p className="center muted">あなたのタイプ</p>
-            <h1 className="center">
-                {result.type.name}
-                <br />
-                <span className="muted">{result.type.code}</span>
-            </h1>
+                    {result.philosopher.school && <span className="muted">{result.philosopher.school}</span>}
+                </p>
+                <blockquote className="hero-quote">「{result.philosopher.quote}」</blockquote>
+                <hr className="hero-divider" />
+                <p className="hero-eyebrow">あなたのタイプ</p>
+                <h1 className="hero-type">{result.type.name}</h1>
+                <ol className="type-letters" aria-label={`タイプコード ${result.type.code}`}>
+                    {letters.map((letter) => (
+                        <li key={letter.code}>
+                            <span className="type-letter">{letter.code}</span>
+                            <span className="type-letter-label">{letter.label}</span>
+                        </li>
+                    ))}
+                </ol>
+            </section>
             <p>{result.type.description}</p>
             {share && (
                 <p className="center muted">
