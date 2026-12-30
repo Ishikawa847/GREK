@@ -73,6 +73,7 @@ export default async function ResultPage({ params }: Props) {
                 <hr className="hero-divider" />
                 <p className="hero-eyebrow">あなたのタイプ</p>
                 <h1 className="hero-type">{result.type.name}</h1>
+                {/* list-style: none でも Safari の VoiceOver にリストとして読ませるため、role="list" を付ける */}
                 <ol className="type-letters" role="list" aria-label={`タイプコード ${result.type.code}`}>
                     {letters.map((letter) => (
                         <li key={letter.code}>
