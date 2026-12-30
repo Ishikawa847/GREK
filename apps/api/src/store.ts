@@ -1,5 +1,6 @@
 import type { Answer, Axis, AxisId, AxisRecord, Philosopher, PhilosopherId, Question } from '@grek/core'
 import { AXES, POLE_DESCRIPTIONS } from './data/axes.ts'
+import { TYPE_QUALITIES, type TypeQualities } from './data/type-qualities.ts'
 import { PHILOSOPHERS } from './data/philosophers.ts'
 import { QUESTIONS } from './data/questions.ts'
 import { TYPES, type PersonalityType } from './data/types.ts'
@@ -23,6 +24,8 @@ export type Store = {
     getQuestions(): Promise<readonly Question[]>
     getAxes(): Promise<readonly Axis[]>
     getPoleDescriptions(): Promise<PoleDescriptions>
+    // タイプの強み・弱み（#56）を決めた順で返す。ないタイプは空
+    getTypeQualities(typeCode: string): Promise<TypeQualities>
     getPhilosophers(): Promise<readonly Philosopher[]>
     getTypes(): Promise<readonly PersonalityType[]>
     saveDiagnosis(diagnosis: StoredDiagnosis): Promise<void>
@@ -36,6 +39,8 @@ export const createMemoryStore = (): Store => {
         getQuestions: async () => QUESTIONS,
         getAxes: async () => AXES,
         getPoleDescriptions: async () => POLE_DESCRIPTIONS,
+        getTypeQualities: async (typeCode) =>
+            Object.hasOwn(TYPE_QUALITIES, typeCode) ? TYPE_QUALITIES[typeCode] : { strengths: [], weaknesses: [] },
         getPhilosophers: async () => PHILOSOPHERS,
         getTypes: async () => TYPES,
         saveDiagnosis: async (diagnosis) => {

@@ -100,15 +100,20 @@ export const createApp = (store: Store) =>
                 const { id } = c.req.valid('param')
                 const diagnosis = await store.getDiagnosis(id)
                 if (!diagnosis) return c.json({ error: 'not_found' }, 404)
-                const [types, philosophers, axes, poleDescriptions] = await Promise.all([
+                const [types, philosophers, axes, poleDescriptions, qualities] = await Promise.all([
                     store.getTypes(),
                     store.getPhilosophers(),
                     store.getAxes(),
                     store.getPoleDescriptions(),
+                    store.getTypeQualities(diagnosis.typeCode),
                 ])
                 const type = types.find((candidate) => candidate.code === diagnosis.typeCode)
                 const philosopher = philosophers.find((candidate) => candidate.id === diagnosis.philosopherId)
                 if (!type || !philosopher) throw new Error(`master data not found for diagnosis ${id}`)
+                // 強み・弱みが欠けていたら、空の節を出さずにエラーにする
+                if (qualities.strengths.length === 0 || qualities.weaknesses.length === 0) {
+                    throw new Error(`type qualities not found for ${diagnosis.typeCode}`)
+                }
                 const percents = toPercent(diagnosis.sums, diagnosis.counts)
                 // 寄っている極はタイプコードの文字で決める（50% ちょうどの軸も、同点ルールで選ばれた極にそろう）
                 const poles = typePoles(diagnosis.typeCode, axes)
@@ -137,6 +142,9 @@ export const createApp = (store: Store) =>
                             description: poleDescriptions[axis.id][pole],
                         }
                     }),
+                    // 結果画面に出すタイプの強み・弱み（見出しと1文の説明）
+                    strengths: qualities.strengths.map(({ title, description }) => ({ title, description })),
+                    weaknesses: qualities.weaknesses.map(({ title, description }) => ({ title, description })),
                     philosopher: {
                         id: philosopher.id,
                         name: philosopher.name,

@@ -97,6 +97,26 @@ export default async function ResultPage({ params }: Props) {
                 )
             })}
 
+            <h2>あなたの強み</h2>
+            <ul className="card qualities">
+                {result.strengths.map((quality) => (
+                    <li key={quality.title}>
+                        <strong>{quality.title}</strong>
+                        <p>{quality.description}</p>
+                    </li>
+                ))}
+            </ul>
+
+            <h2>あなたの弱み</h2>
+            <ul className="card qualities">
+                {result.weaknesses.map((quality) => (
+                    <li key={quality.title}>
+                        <strong>{quality.title}</strong>
+                        <p>{quality.description}</p>
+                    </li>
+                ))}
+            </ul>
+
             <p className="center">
                 <Link href="/quiz" className="button">
                     もう一度診断する

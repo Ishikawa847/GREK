@@ -79,6 +79,16 @@ describe('seed', () => {
 })
 
 describe('createD1Store', () => {
+    test('タイプの強み・弱みを、決めた順で返す', async () => {
+        const store = createD1Store(env.DB)
+        expect(await store.getTypeQualities('HEPS')).toEqual(TYPE_QUALITIES.HEPS)
+        expect(await store.getTypeQualities('ATLK')).toEqual(TYPE_QUALITIES.ATLK)
+    })
+
+    test('強み・弱みのないタイプは空で返す', async () => {
+        expect(await createD1Store(env.DB).getTypeQualities('ZZZZ')).toEqual({ strengths: [], weaknesses: [] })
+    })
+
     test('極の解説を軸ごとに返す', async () => {
         expect(await createD1Store(env.DB).getPoleDescriptions()).toEqual(POLE_DESCRIPTIONS)
     })
