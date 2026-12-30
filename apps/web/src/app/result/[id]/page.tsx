@@ -35,9 +35,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // 目次に載せる節。節の id と見出しの文言はここから取り、目次のリンクと食い違わないようにする
 const RESULT_SECTIONS = {
-    traits: { id: 'traits', label: '性格特性' },
-    qualities: { id: 'qualities', label: '強みと弱み' },
-    opposite: { id: 'opposite', label: 'あなたと正反対のタイプ' },
+    traits: { id: 'traits', label: '性格特性', tocLabel: '性格特性' },
+    qualities: { id: 'qualities', label: '強みと弱み', tocLabel: '強みと弱み' },
+    // 目次では短くして、390px 幅でも1行に収める
+    opposite: { id: 'opposite', label: 'あなたと正反対のタイプ', tocLabel: '正反対のタイプ' },
 } as const
 
 // 強みの印（✓）と弱みの印（△）。線だけの SVG で、色は currentColor（カードの種類で変える）
@@ -177,14 +178,19 @@ export default async function ResultPage({ params }: Props) {
                 <ul role="list">
                     {Object.values(RESULT_SECTIONS).map((section) => (
                         <li key={section.id}>
-                            <TocLink id={section.id}>{section.label}</TocLink>
+                            <TocLink id={section.id}>{section.tocLabel}</TocLink>
                         </li>
                     ))}
                 </ul>
             </nav>
 
-            <section id={RESULT_SECTIONS.traits.id} className="result-section" tabIndex={-1}>
-                <h2>{RESULT_SECTIONS.traits.label}</h2>
+            <section
+                id={RESULT_SECTIONS.traits.id}
+                className="result-section"
+                tabIndex={-1}
+                aria-labelledby={`${RESULT_SECTIONS.traits.id}-heading`}
+            >
+                <h2 id={`${RESULT_SECTIONS.traits.id}-heading`}>{RESULT_SECTIONS.traits.label}</h2>
                 <p className="muted">
                     あなたのタイプは、この4つの軸で決まります。%は、それぞれの軸でどちらの極にどれだけ寄っているかを表します。端に近いほど、その傾向が日々の考え方や行動に表れやすくなります。
                 </p>
@@ -233,8 +239,13 @@ export default async function ResultPage({ params }: Props) {
             </section>
 
             {/* 強みと弱みを見比べやすく、PC では左右2列、狭い画面では縦に並べる */}
-            <section id={RESULT_SECTIONS.qualities.id} className="result-section" tabIndex={-1}>
-                <h2>{RESULT_SECTIONS.qualities.label}</h2>
+            <section
+                id={RESULT_SECTIONS.qualities.id}
+                className="result-section"
+                tabIndex={-1}
+                aria-labelledby={`${RESULT_SECTIONS.qualities.id}-heading`}
+            >
+                <h2 id={`${RESULT_SECTIONS.qualities.id}-heading`}>{RESULT_SECTIONS.qualities.label}</h2>
                 <div className="quality-columns">
                     <QualityCard kind="strength" title="あなたの強み" items={result.strengths} />
                     <QualityCard kind="weakness" title="あなたの弱み" items={result.weaknesses} />
@@ -242,8 +253,13 @@ export default async function ResultPage({ params }: Props) {
             </section>
 
             {/* 4文字をすべて反対の極にしたタイプ。自分のタイプの輪郭を、反対側から見せる */}
-            <section id={RESULT_SECTIONS.opposite.id} className="result-section" tabIndex={-1}>
-                <h2>{RESULT_SECTIONS.opposite.label}</h2>
+            <section
+                id={RESULT_SECTIONS.opposite.id}
+                className="result-section"
+                tabIndex={-1}
+                aria-labelledby={`${RESULT_SECTIONS.opposite.id}-heading`}
+            >
+                <h2 id={`${RESULT_SECTIONS.opposite.id}-heading`}>{RESULT_SECTIONS.opposite.label}</h2>
                 <div className="opposite-card">
                     {oppositeImage && (
                         <div className="opposite-portrait">
