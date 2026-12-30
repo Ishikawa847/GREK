@@ -1,0 +1,14 @@
+海に並ぶ哲学者の胸像 背景動画（予告編版） — 権利メモ（2026-12-30 作成）
+
+使用した外部素材は次の1点だけです。
+- 胸像の土台（顔・首・胸の3Dモデルと凹凸画像）: "Marble Bust 01" / 作者 Rico Cilliers / Poly Haven
+  配布ページ: https://polyhaven.com/a/marble_bust_01
+  ライセンス: CC0（商用利用可・クレジット不要・改変可） https://polyhaven.com/license （2026-12-30 確認）
+
+髪・ひげ・鉢巻き・海・空・雲・島影・光・カメラは、この動画のためにプログラムで生成しました（src/sculpt.c, src/sculptf.c, src/trailer.js）。
+描画には Three.js（MIT License）を使用。動画に Three.js 自体は含まれません。
+特定の実在の彫刻や人物の再現ではありません。音声・文字・ロゴは含みません。
+
+リポジトリでの名前（2026-12-30 付け替え）: philosophers-trailer-landscape-1280x720.{mp4,webm} → hero-landscape.{mp4,webm}、philosophers-trailer-portrait-720x1280.{mp4,webm} → hero-portrait.{mp4,webm}、
+poster-trailer-landscape-1280x720.jpg → hero-landscape.jpg、poster-trailer-portrait-720x1280.jpg → hero-portrait.jpg。中身は変えていない。
+生成に使ったコード（src/）はリポジトリに含めていない。

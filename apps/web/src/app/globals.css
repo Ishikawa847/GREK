@@ -512,3 +512,66 @@ h2 {
         font-size: 26px;
     }
 }
+
+/* トップ画面の背景。画面全体に固定し、中身の下に置く。動画を読み込むまでは向きに合う静止画を出す */
+.start-background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: url('/videos/hero-landscape.jpg') center / cover no-repeat;
+    pointer-events: none;
+}
+
+@media (orientation: portrait) {
+    .start-background {
+        background-image: url('/videos/hero-portrait.jpg');
+    }
+}
+
+.start-background-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 動画の上の生成り色の層。不透明度は src/lib/start-video.ts の定数と同じ値にする（テストで確かめる） */
+.start-background-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    opacity: 0.55;
+}
+
+/* 動画の上でも薄い文字が読めるよう、本文に生成り色の下地を敷く。不透明度は src/lib/start-video.ts の定数と同じ（テストで確かめる） */
+.start-panel {
+    position: relative;
+    z-index: 1;
+    padding: 24px 16px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+
+/* 背景の動画を止める・流すボタン。画面の右下に固定する */
+.start-toggle {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--fg);
+    cursor: pointer;
+}
+
+.start-toggle:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+}
