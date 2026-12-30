@@ -17,9 +17,9 @@ describe('typePhilosopher', () => {
     })
 
     test('一致する哲学者がいない・2人以上いるならエラー', () => {
-        expect(() => typePhilosopher('HEPS', AXES, [])).toThrow()
+        expect(() => typePhilosopher('HEPS', AXES, [])).toThrow('got 0')
         const thales = PHILOSOPHERS.find((philosopher) => philosopher.id === 'thales')!
-        expect(() => typePhilosopher('HEPS', AXES, [thales, { ...thales, id: 'socrates' }])).toThrow()
+        expect(() => typePhilosopher('HEPS', AXES, [thales, { ...thales, id: 'thales-copy' }])).toThrow('got 2')
     })
 })
 
