@@ -36,7 +36,8 @@ export default async function ResultPage({ params }: Props) {
 
     return (
         <>
-            <h2 className="center">あなたに近い哲学者</h2>
+            {/* ページの最初の見出しはタイプ名（h1）にしたいので、ここは「あなたのタイプ」と同じ添え書きにする */}
+            <p className="center muted">あなたに近い哲学者</p>
             <div className="card philosopher">
                 {image && <Image src={image} alt={result.philosopher.name} />}
                 <div>
