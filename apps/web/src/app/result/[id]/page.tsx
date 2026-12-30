@@ -245,7 +245,7 @@ export default async function ResultPage({ params }: Props) {
             {/* 4文字をすべて反対の極にしたタイプ。自分のタイプの輪郭を、反対側から見せる */}
             <section id={RESULT_SECTIONS.opposite.id} className="result-section">
                 <h2>{RESULT_SECTIONS.opposite.label}</h2>
-                <section className="opposite-card">
+                <div className="opposite-card">
                     {oppositeImage && (
                         <div className="opposite-portrait">
                             <Image src={oppositeImage} alt={result.opposite.philosopher.name} />
@@ -259,7 +259,7 @@ export default async function ResultPage({ params }: Props) {
                         <p className="opposite-poles">{result.opposite.poles.join(' / ')}</p>
                         <p className="opposite-description">{result.opposite.description}</p>
                     </div>
-                </section>
+                </div>
             </section>
 
             <p className="center">

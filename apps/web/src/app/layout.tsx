@@ -8,8 +8,9 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+    // data-scroll-behavior は、scroll-behavior: smooth（目次のページ内リンク用）をページの移り変わりでは Next.js が一時的に切るための印
     return (
-        <html lang="ja">
+        <html lang="ja" data-scroll-behavior="smooth">
             <body>
                 <main className="container">{children}</main>
             </body>
