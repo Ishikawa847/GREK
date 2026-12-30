@@ -175,6 +175,11 @@ describe('文字のコントラスト', () => {
         expect(ruleBody('.start-content')).not.toMatch(/background/)
     })
 
+    test('トップ画面の文字に薄い色（muted）を使わない（下のコントラストの確認は --fg が前提）', () => {
+        const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8')
+        expect(page).not.toMatch(/className="[^"]*\bmuted\b/)
+    })
+
     // 下地がないので、文字は --fg だけを使う。動画が真っ黒でも真っ白でも、層を重ねた後の色に対して 4.5:1 以上
     test.each([
         ['黒', BLACK],

@@ -4,7 +4,7 @@ import { StartVideo } from './start-video'
 export default function StartPage() {
     return (
         <>
-            {/* 下地を敷かず、動画の上に直接置く。動画が暗くても読めるよう、文字は --fg だけを使う（層の濃さはテストで確かめる） */}
+            {/* 下地を敷かず、動画の上に直接置く。動画が暗くても読めるよう、下地のない文字（見出し・説明）は --fg だけを使い、muted は使わない（層の濃さとあわせてテストで確かめる） */}
             <div className="center start-content">
                 <h1>あなたはどの古代ギリシャ哲学者？</h1>
                 <p>
