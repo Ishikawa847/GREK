@@ -773,6 +773,16 @@ h2 {
 .start-content {
     position: relative;
     z-index: 1;
+    /* 画面の上下中央に置く。.container の余白は上 32px・下 64px と非対称なので、高さは画面から 64px を引き、
+       下に -32px の margin を付けて、中心を画面の中央（50svh）にそろえる。内容が画面に収まらないときは、上から並ぶ
+       （見出しの開始位置は変わらない）。svh はスマホのアドレスバーが出ているときの高さで、出入りしても位置が大きく動かない
+       （非対応の端末は vh） */
+    min-height: calc(100vh - 64px);
+    min-height: calc(100svh - 64px);
+    margin-bottom: -32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     padding: 24px 16px;
     color: var(--fg);
 }
