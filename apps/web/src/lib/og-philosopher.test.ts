@@ -1,13 +1,12 @@
-import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { AXES } from '../../../api/src/data/axes.ts'
 import { PHILOSOPHERS } from '../../../api/src/data/philosophers.ts'
 import { TYPES } from '../../../api/src/data/types.ts'
-import { typePhilosopher } from './og-philosopher.ts'
+import { ogPhilosopherRecord, typePhilosopher } from './og-philosopher.ts'
 
-const sha256 = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex')
+const ASSETS_DIR = join(import.meta.dirname, '../assets')
 
 describe('typePhilosopher', () => {
     test('座標の符号がタイプと一致する哲学者を返す（16タイプに1人ずつ）', () => {
@@ -24,18 +23,32 @@ describe('typePhilosopher', () => {
     })
 })
 
-describe('OGP 画像の作り直し忘れ（哲学者の画像）', () => {
-    test('画像を描いたときの哲学者と画像の内容が、今のデータ・画像と同じ（違えば npm run og:generate -w apps/web）', () => {
+describe('ogPhilosopherRecord', () => {
+    test('タイプごとに、描いた哲学者の id・名前・画像の内容のハッシュを記録する', () => {
+        const record = ogPhilosopherRecord(TYPES, AXES, PHILOSOPHERS, ASSETS_DIR)
+        expect(Object.keys(record)).toEqual(TYPES.map((type) => type.code))
+        expect(record.HEPS).toEqual({
+            philosopher: 'thales',
+            name: 'タレス',
+            imageSha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+        })
+    })
+
+    test('哲学者の名前が変われば、記録も変わる（名前を直して作り直し忘れたら、下のテストで落ちる）', () => {
+        const renamed = PHILOSOPHERS.map((philosopher) =>
+            philosopher.id === 'thales' ? { ...philosopher, name: '別の名前' } : philosopher,
+        )
+        expect(ogPhilosopherRecord(TYPES, AXES, renamed, ASSETS_DIR)).not.toEqual(
+            ogPhilosopherRecord(TYPES, AXES, PHILOSOPHERS, ASSETS_DIR),
+        )
+    })
+})
+
+describe('OGP 画像の作り直し忘れ（哲学者）', () => {
+    test('画像を描いたときの哲学者・名前・画像の内容が、今のデータ・画像と同じ（違えば npm run og:generate -w apps/web）', () => {
         const recorded: unknown = JSON.parse(
             readFileSync(join(import.meta.dirname, '../../public/og/philosophers.json'), 'utf-8'),
         )
-        const current = Object.fromEntries(
-            TYPES.map((type) => {
-                const philosopher = typePhilosopher(type.code, AXES, PHILOSOPHERS)
-                const image = join(import.meta.dirname, '../assets', `${philosopher.image}.png`)
-                return [type.code, { philosopher: philosopher.id, imageSha256: sha256(image) }]
-            }),
-        )
-        expect(recorded).toEqual(current)
+        expect(recorded).toEqual(ogPhilosopherRecord(TYPES, AXES, PHILOSOPHERS, ASSETS_DIR))
     })
 })

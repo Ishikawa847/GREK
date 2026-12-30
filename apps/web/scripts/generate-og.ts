@@ -1,6 +1,5 @@
 // タイプごとの OGP 画像（1200×630）を public/og に書き出す。タイプの名前・哲学者・哲学者の画像を変えたら作り直す
 // 使い方: npm run og:generate -w apps/web
-import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement as h } from 'react'
@@ -10,7 +9,7 @@ import { TYPES } from '../../api/src/data/types.ts'
 import { AXES } from '../../api/src/data/axes.ts'
 import { PHILOSOPHERS } from '../../api/src/data/philosophers.ts'
 import { OG_SIZE, SITE_NAME } from '../src/lib/og.ts'
-import { typePhilosopher } from '../src/lib/og-philosopher.ts'
+import { ogPhilosopherRecord, philosopherImagePath, typePhilosopher } from '../src/lib/og-philosopher.ts'
 
 const TAGLINE = 'あなたの考え方に近い古代ギリシャの哲学者は？'
 
@@ -34,12 +33,12 @@ const poles = (code: string) =>
 
 // タイプの哲学者と、その画像（src/assets/<image>.png）
 const philosopherOf = (code: string) => typePhilosopher(code, AXES, PHILOSOPHERS)
-const imagePath = (image: string) => join(import.meta.dirname, '../src/assets', `${image}.png`)
+const ASSETS_DIR = join(import.meta.dirname, '../src/assets')
 
 // 左に哲学者の画像と名前、右にタイプの文字
 const render = (type: (typeof TYPES)[number]) => {
     const philosopher = philosopherOf(type.code)
-    const image = `data:image/png;base64,${readFileSync(imagePath(philosopher.image)).toString('base64')}`
+    const image = `data:image/png;base64,${readFileSync(philosopherImagePath(ASSETS_DIR, philosopher.image)).toString('base64')}`
     return h(
         'div',
         {
@@ -58,7 +57,19 @@ const render = (type: (typeof TYPES)[number]) => {
         h(
             'div',
             { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', width: 400 } },
-            h('img', { src: image, height: 440, style: { objectFit: 'contain', maxWidth: 400 } }),
+            h(
+                'div',
+                {
+                    style: {
+                        display: 'flex',
+                        padding: 12,
+                        background: '#fffdf8',
+                        border: '2px solid #d9cfbf',
+                        borderRadius: 12,
+                    },
+                },
+                h('img', { src: image, height: 416, style: { objectFit: 'contain', maxWidth: 372 } }),
+            ),
             h('div', { style: { fontSize: 32, marginTop: 12 } }, philosopher.name),
         ),
         h(
@@ -100,15 +111,7 @@ for (const type of TYPES) {
 // どのタイプ名で描いたかを残す。テストで今の TYPES と比べ、名前を変えて作り直し忘れたら落とす
 const manifest = Object.fromEntries(TYPES.map((type) => [type.code, type.name]))
 writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
-// どの哲学者のどの画像で描いたかも残す。テストで今のデータ・画像と比べ、変えて作り直し忘れたら落とす
-const philosophers = Object.fromEntries(
-    TYPES.map((type) => {
-        const philosopher = philosopherOf(type.code)
-        const imageSha256 = createHash('sha256')
-            .update(readFileSync(imagePath(philosopher.image)))
-            .digest('hex')
-        return [type.code, { philosopher: philosopher.id, imageSha256 }]
-    }),
-)
+// どの哲学者（id・名前）のどの画像で描いたかも残す。テストで今のデータ・画像と比べ、変えて作り直し忘れたら落とす
+const philosophers = ogPhilosopherRecord(TYPES, AXES, PHILOSOPHERS, ASSETS_DIR)
 writeFileSync(join(outDir, 'philosophers.json'), `${JSON.stringify(philosophers, null, 2)}\n`)
 console.log(`wrote ${TYPES.length} images to ${outDir}`)

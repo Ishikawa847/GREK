@@ -189,7 +189,7 @@ GREK/
   1. `npm run db:new -w @grek/api -- <名前>` で空のマイグレーション（`drizzle-kit generate --custom`）を作り、`UPDATE`・`INSERT` を手で書く。1行目のコメントの次の行から書く（同じ行に書くとコメントの一部になり、実行されない）
   2. `apps/api/src/data` を同じ内容に直す
   3. `apps/api/src/db/d1-store.test.ts` の「マスタは src/data と同じ内容・同じ順で入っている」が、全マイグレーションを適用した後の DB と `src/data` を比べる。食い違えば落ちる
-  4. タイプの名前を変えたら OGP 画像も作り直す（`npm run og:generate -w apps/web`。作り直し忘れはテストで落ちる）
+  4. タイプの名前、哲学者の名前・画像・タイプとの対応を変えたら OGP 画像も作り直す（`npm run og:generate -w apps/web`。作り直し忘れはテストで落ちる）
   5. マージすると、Deploy のワークフローが本番に適用する。その実行が成功したら、そのマイグレーションを `migrations.test.ts` の適用済みの一覧に足す（別の PR）
 - 設問の変え方
   - 言い回しを整えるだけ（測っている内容が変わらない）なら `UPDATE questions SET text = ...` でよい
@@ -221,7 +221,7 @@ web からは Hono RPC（`hc`）で型付きで呼ぶ。
 |---|---|---|
 | `/` | SSR | スタート画面 |
 | `/quiz` | SSR + Client | 設問は Server Component で取得し、回答の操作だけ Client Component |
-| `/result/[id]` | SSR | 結果。`generateMetadata` で結果ごとのタイトル・説明・OGP を出す。OGP 画像はタイプ（16種類）だけで決まるので、リクエストごとには描かず、`apps/web/scripts/generate-og.ts` で `public/og/<コード>.png` に事前に作って配る（Workers の無料プランの CPU 時間に収めるため） |
+| `/result/[id]` | SSR | 結果。`generateMetadata` で結果ごとのタイトル・説明・OGP を出す。OGP 画像はタイプ（16種類）だけで決まる（タイプ名・コード・4つの極と、そのタイプの哲学者の画像と名前を描く）ので、リクエストごとには描かず、`apps/web/scripts/generate-og.ts` で `public/og/<コード>.png` に事前に作って配る（Workers の無料プランの CPU 時間に収めるため） |
 
 画面は v1 の `src/components` を流用せず書き直す。全問必須（v1 と同じ）。
 

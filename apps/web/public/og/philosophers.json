@@ -1,66 +1,82 @@
 {
   "ATLK": {
     "philosopher": "pythagoras",
+    "name": "ピタゴラス",
     "imageSha256": "d23574a21ed3760bf146aab6b3bd497fc4a799b309b15b3fb8b91ffb31ac9efb"
   },
   "ATLS": {
     "philosopher": "pyrrho",
+    "name": "ピュロン",
     "imageSha256": "01632ed346cc6c279fd24df79454a3c3445cfadfe04457d14349fa55cd6080a8"
   },
   "ATPK": {
     "philosopher": "plato",
+    "name": "プラトン",
     "imageSha256": "7686581b7d0e35c40100317e1b9a7df65909cf0ce20c4cef56354f4b2091ff4a"
   },
   "ATPS": {
     "philosopher": "socrates",
+    "name": "ソクラテス",
     "imageSha256": "16e60eb6a331456895a062740ebccb39f53fa9cc762a7c4c37df1569cd71e023"
   },
   "AELK": {
     "philosopher": "heraclitus",
+    "name": "ヘラクレイトス",
     "imageSha256": "8d111178a2f0b8a5d994256ca6b39ad4626385820540ffdec6c41b4249676059"
   },
   "AELS": {
     "philosopher": "diogenes",
+    "name": "ディオゲネス",
     "imageSha256": "7e697070662768414503c82537eecd09564118e95214a5f2e08d4a44486152a6"
   },
   "AEPK": {
     "philosopher": "zeno",
+    "name": "ゼノン（キティオン）",
     "imageSha256": "a38ab3e6bb3bd5eb03ec667880a6667561ab5f13725536fb05e304ce4c127d2d"
   },
   "AEPS": {
     "philosopher": "crates",
+    "name": "クラテス（テーバイ）",
     "imageSha256": "9dccdc866cea7f909ac94253feea6ab02d7984512234a8383e74b688d4924ee8"
   },
   "HTLK": {
     "philosopher": "democritus",
+    "name": "デモクリトス",
     "imageSha256": "5366832254003bb4ec15af2fbedde14bce16287dbe5c4294dfcb0d34077dbde2"
   },
   "HTLS": {
     "philosopher": "timon",
+    "name": "ティモン（プレイウス）",
     "imageSha256": "46897a7811f5212a14ecf12171fa7cb90a98cddf985493f76ff8a740fe3b46d6"
   },
   "HTPK": {
     "philosopher": "plutarch",
+    "name": "プルタルコス",
     "imageSha256": "f08ee0ba8b7f86c503aa3a343c5970b8a39dd31de06082d3c1193d1427bd88a8"
   },
   "HTPS": {
     "philosopher": "protagoras",
+    "name": "プロタゴラス",
     "imageSha256": "597631a644a6228398edff00faecf2cb31683488a2d9a901614b1584c8546df5"
   },
   "HELK": {
     "philosopher": "epicurus",
+    "name": "エピクロス",
     "imageSha256": "baf481d3045a79ee460376f0371760e91fa45f30c3a2d524ebf2bf4098c98678"
   },
   "HELS": {
     "philosopher": "aristippus",
+    "name": "アリスティッポス",
     "imageSha256": "2f719eecfa9a393aaa786b0f73d3bfdad1c1a9643e7e73013ae8863542c40189"
   },
   "HEPK": {
     "philosopher": "aristotle",
+    "name": "アリストテレス",
     "imageSha256": "7b03e0f6fa972ca36c1eed4ae46cb3635fe821106b0e265feae9e9175a1d2378"
   },
   "HEPS": {
     "philosopher": "thales",
+    "name": "タレス",
     "imageSha256": "1c1e4018f13d76b83e5a7f0873d20d54907c47f56da8af6959d8414914cfb352"
   }
 }
