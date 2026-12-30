@@ -336,6 +336,54 @@ h2 {
     text-align: center;
 }
 
+/* 結果画面の目次。シェアのボタンの下に、各節へのリンクを中央にそろえて横に並べ、狭い画面では折り返す */
+.result-toc {
+    margin: 24px 0;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.result-toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.result-toc-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--fg);
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.result-toc-link:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+}
+
+/* 目次から飛んだ先の見出しが、画面の上端に貼り付かないようにする */
+.result-section {
+    scroll-margin-top: 16px;
+}
+
+/* 目次から飛ぶときは滑らかに動かす。動きを減らす設定では動かさない */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
 /* 結果画面の性格特性。軸ごとに、両端の極の文字の間に棒を置き、寄っている側の端から % だけ塗る */
 .trait {
     padding: 24px 28px;
