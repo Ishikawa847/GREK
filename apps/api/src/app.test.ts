@@ -208,9 +208,13 @@ describe('GET /diagnoses/:id', () => {
         expect(body.weaknesses).toEqual(TYPE_QUALITIES.HEPS.weaknesses)
     })
 
-    test('タイプの強み・弱みがなければ 500（空の節を出さない）', async () => {
+    test.each([
+        ['両方', { strengths: [], weaknesses: [] }],
+        ['強みだけ', { strengths: [], weaknesses: TYPE_QUALITIES.HEPS.weaknesses }],
+        ['弱みだけ', { strengths: TYPE_QUALITIES.HEPS.strengths, weaknesses: [] }],
+    ])('タイプの強み・弱みが%sないなら 500（空の節を出さない）', async (_, qualities) => {
         const store = createMemoryStore()
-        const app = createApp({ ...store, getTypeQualities: async () => ({ strengths: [], weaknesses: [] }) })
+        const app = createApp({ ...store, getTypeQualities: async () => qualities })
         const res = await diagnoseAndGet(app, allPositive)
         expect(res.status).toBe(500)
     })

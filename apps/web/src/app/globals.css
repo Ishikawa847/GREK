@@ -239,6 +239,16 @@ h2 {
     overflow: hidden;
 }
 
+.trait-description {
+    margin: 12px 0 0;
+}
+
+.bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+}
+
 /* 強み・弱みの一覧。見出しと1文の説明を、項目ごとに線で区切る */
 .qualities {
     list-style: none;
@@ -252,16 +262,6 @@ h2 {
 
 .qualities p {
     margin: 4px 0 0;
-}
-
-.trait-description {
-    margin: 12px 0 0;
-}
-
-.bar span {
-    display: block;
-    height: 100%;
-    background: var(--accent);
 }
 
 .philosopher {
