@@ -28,6 +28,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return resultMetadata(result.type, siteOrigin(getCloudflareContext().env.SITE_ORIGIN, await headers()))
 }
 
+// 強み・弱みの一覧。見出しと1文の説明を、項目ごとに線で区切って並べる
+function QualityList({ title, items }: { title: string; items: readonly { title: string; description: string }[] }) {
+    return (
+        <>
+            <h2>{title}</h2>
+            <ul className="card qualities">
+                {items.map((quality) => (
+                    <li key={quality.title}>
+                        <strong>{quality.title}</strong>
+                        <p>{quality.description}</p>
+                    </li>
+                ))}
+            </ul>
+        </>
+    )
+}
+
 export default async function ResultPage({ params }: Props) {
     const { id } = await params
     const [result, stats] = await Promise.all([getResult(id), loadStats(() => api().stats.$get())])
@@ -96,6 +113,9 @@ export default async function ResultPage({ params }: Props) {
                     </div>
                 )
             })}
+
+            <QualityList title="あなたの強み" items={result.strengths} />
+            <QualityList title="あなたの弱み" items={result.weaknesses} />
 
             <p className="center">
                 <Link href="/quiz" className="button">

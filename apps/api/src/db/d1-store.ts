@@ -34,6 +34,20 @@ export const createD1Store = (d1: D1Database): Store => {
                 defaultPole: row.defaultPole,
             }))
         },
+        getTypeQualities: async (typeCode) => {
+            const rows = await db
+                .select({
+                    kind: schema.typeQualities.kind,
+                    title: schema.typeQualities.title,
+                    description: schema.typeQualities.description,
+                })
+                .from(schema.typeQualities)
+                .where(eq(schema.typeQualities.typeCode, typeCode))
+                .orderBy(asc(schema.typeQualities.sortOrder))
+            const pick = (kind: 'strength' | 'weakness') =>
+                rows.filter((row) => row.kind === kind).map(({ title, description }) => ({ title, description }))
+            return { strengths: pick('strength'), weaknesses: pick('weakness') }
+        },
         getPoleDescriptions: async () => {
             const rows = await db
                 .select({

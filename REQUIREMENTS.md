@@ -18,7 +18,7 @@ GREK は、古代ギリシャ哲学者診断アプリ manteia（v1）の作り�
 | 設問数 | 1軸5問・全20問を目安にする。各軸に逆転項目を1〜2問、決め手の設問を1問置く |
 | 同点（S = 0） | **決め手の1問**の符号で決める。それも 0 なら軸ごとの既定の極にする（3.4） |
 | タイプコード | 各極のギリシャ語の頭文字（ラテン文字8文字。2章） |
-| 結果 | 近い哲学者（16人から座標の距離で選ぶ。16タイプに1人ずつ置く。画面の一番上に出す）、タイプ名と解説、そのタイプの全体比率、性格特性（軸ごとの%と、寄っている極の解説） |
+| 結果 | 近い哲学者（16人から座標の距離で選ぶ。16タイプに1人ずつ置く。画面の一番上に出す）、タイプ名と解説、そのタイプの全体比率、性格特性（軸ごとの%と、寄っている極の解説）、タイプの強みと弱み（各4つ。見出しと1文の説明） |
 | 計算する場所 | サーバー（apps/api）。クライアントで計算した結果は受け取らない |
 | 保存 | 匿名の診断結果と、**回答そのもの**（設問ごとの値）を D1 に保存する |
 | 個人情報 | 扱わない。氏名・メールなどの入力欄は作らない |
@@ -118,6 +118,7 @@ diagnose(answers, questions, axes, philosophers)    → 上をまとめた結果
 ## 4. 16タイプ（名前と解説は案）
 
 解説は1〜2文の案。結果画面用の長い解説は seed を作る手順5で書き足す。
+タイプごとの強み・弱み（各4つ）は `apps/api/src/data/type-qualities.ts` に置き、結果画面に出す（#56）。
 「哲学者」はそのタイプに1人ずつ置いた人物（#47）。座標は各軸 ±2 で、符号がそのタイプの極と一致する。距離は軸ごとに分けて最小にできるので、近い哲学者は必ずそのタイプの哲学者になる（座標 0 の軸は 3.3 の同点ルールでタイプの極にそろえる。`apps/api/src/data/data.test.ts` で確かめている）。
 
 | コード | 名前（案） | 解説（案） | 哲学者 |
@@ -177,6 +178,7 @@ GREK/
 | `axes` | `id`（`good` など）, `name`, `negative_label`, `positive_label`, `negative_code`, `positive_code`, `default_pole`, `sort_order`, `negative_description`, `positive_description` | 4軸の定義とコードの文字。`*_description` は結果画面の性格特性で出す極の解説（#55） |
 | `questions` | `id`（UUID）, `axis_id`, `text`, `reversed`, `is_tiebreaker`, `sort_order`, `active` | 設問。段階は全問共通なので選択肢の表は持たない |
 | `types` | `code`（4文字）, `name`, `description`, `sort_order` | 16タイプの名前と解説。集計などは `sort_order`（4章の順）で並べる |
+| `type_qualities` | `type_code`, `kind`（`strength` / `weakness`）, `sort_order`, `title`, `description`。主キーは (`type_code`, `kind`, `sort_order`) | 結果画面に出すタイプごとの強み・弱み（#56）。各タイプ4つずつ。正本は `apps/api/src/data/type-qualities.ts` |
 | `philosophers` | `id`（`socrates` など）, `name`, `school`, `description`, `quote`, `image_key`, 座標4列, `sort_order` | 近い哲学者の候補。画像は apps/web に置き、キーだけ持つ。距離が同じときは `sort_order` が先の人物にする |
 | `diagnoses` | `id`（UUID）, `type_code`, 軸ごとの合計 S 4列, 軸ごとの設問数 n 4列, `philosopher_id`, `created_at` | 結果ページと集計に使う |
 | `diagnosis_answers` | `diagnosis_id`, `question_id`, `value`（送信値 r） | 回答そのもの。α係数の計算、設問修正後の再計算に使う |
@@ -210,7 +212,7 @@ GREK/
 |---|---|
 | `GET /questions` | 有効な設問の `id` と `text`。軸・逆転・決め手かどうかは返さない |
 | `POST /diagnoses` | 回答 `[{ questionId, value }]` を Zod で検証（3.5）し、計算して保存する。`id` を返す |
-| `GET /diagnoses/:id` | タイプ（コード・名前・解説）、軸ごとの%、性格特性（`traits`: 軸ごとに寄っている極・その度合いの%・極の解説。寄っている極はタイプコードの文字で決めるので、50% ちょうどの軸は同点ルール（3.4）で選ばれた極になる）、近い哲学者 |
+| `GET /diagnoses/:id` | タイプ（コード・名前・解説）、軸ごとの%、タイプの強み・弱み（`strengths`・`weaknesses`: 見出しと説明の配列。どちらかが1件もなければ 500。件数は seed のテストで見る）、性格特性（`traits`: 軸ごとに寄っている極・その度合いの%・極の解説。寄っている極はタイプコードの文字で決めるので、50% ちょうどの軸は同点ルール（3.4）で選ばれた極になる）、近い哲学者 |
 | `GET /stats` | タイプ別の件数と割合 |
 
 web からは Hono RPC（`hc`）で型付きで呼ぶ。

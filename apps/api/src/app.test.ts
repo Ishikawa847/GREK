@@ -5,6 +5,7 @@ import { createMemoryStore, type Store } from './store.ts'
 import { QUESTIONS } from './data/questions.ts'
 import { TYPES } from './data/types.ts'
 import { AXES, POLE_DESCRIPTIONS } from './data/axes.ts'
+import { TYPE_QUALITIES } from './data/type-qualities.ts'
 
 const setup = () => createApp(createMemoryStore())
 
@@ -199,6 +200,23 @@ describe('GET /diagnoses/:id', () => {
             AXES.map(() => ({ pole: 'negative', percent: 100 })),
         )
         expect(body.traits.map(({ label }) => label)).toEqual(AXES.map((axis) => axis.negative))
+    })
+
+    test('タイプの強みと弱みを、決めた順で返す', async () => {
+        const body = (await (await diagnoseAndGet(setup(), allPositive)).json()) as Record<string, unknown>
+        expect(body.strengths).toEqual(TYPE_QUALITIES.HEPS.strengths)
+        expect(body.weaknesses).toEqual(TYPE_QUALITIES.HEPS.weaknesses)
+    })
+
+    test.each([
+        ['両方', { strengths: [], weaknesses: [] }],
+        ['強みだけ', { strengths: [], weaknesses: TYPE_QUALITIES.HEPS.weaknesses }],
+        ['弱みだけ', { strengths: TYPE_QUALITIES.HEPS.strengths, weaknesses: [] }],
+    ])('タイプの強み・弱みが%sないなら 500（空の節を出さない）', async (_, qualities) => {
+        const store = createMemoryStore()
+        const app = createApp({ ...store, getTypeQualities: async () => qualities })
+        const res = await diagnoseAndGet(app, allPositive)
+        expect(res.status).toBe(500)
     })
 
     test('存在しない id は 404', async () => {

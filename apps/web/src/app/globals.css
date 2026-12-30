@@ -249,6 +249,21 @@ h2 {
     background: var(--accent);
 }
 
+/* 強み・弱みの一覧。見出しと1文の説明を、項目ごとに線で区切る */
+.qualities {
+    list-style: none;
+}
+
+.qualities li + li {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.qualities p {
+    margin: 4px 0 0;
+}
+
 .philosopher {
     display: flex;
     gap: 16px;
