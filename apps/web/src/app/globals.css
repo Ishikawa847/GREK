@@ -287,6 +287,55 @@ h2 {
     }
 }
 
+/* 結果画面の「X でシェア」と「リンクをコピー」。中央にそろえて横に並べ、狭い画面では折り返す */
+.result-share {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.result-share-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 24px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.result-share-x {
+    background: var(--fg);
+    color: var(--card);
+}
+
+.result-share-copy {
+    border-color: var(--accent);
+    background: none;
+    color: var(--accent);
+}
+
+.result-share-button:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+}
+
+/* コピーの結果。ボタンの並びの下の1行に出し、文言がないときも高さを取って下の内容を動かさない */
+.result-share-status {
+    flex-basis: 100%;
+    min-height: 1.6em;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+}
+
 /* 結果画面の性格特性。軸ごとに、両端の極の文字の間に棒を置き、寄っている側の端から % だけ塗る */
 .trait {
     padding: 24px 28px;
