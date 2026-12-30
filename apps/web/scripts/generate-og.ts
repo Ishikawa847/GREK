@@ -1,13 +1,16 @@
-// タイプごとの OGP 画像（1200×630）を public/og に書き出す。タイプの名前を変えたら作り直す
+// タイプごとの OGP 画像（1200×630）を public/og に書き出す。タイプの名前・哲学者・哲学者の画像を変えたら作り直す
 // 使い方: npm run og:generate -w apps/web
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement as h } from 'react'
 // next には exports がないので、Node から読むときは拡張子まで書く
 import { ImageResponse } from 'next/og.js'
 import { TYPES } from '../../api/src/data/types.ts'
 import { AXES } from '../../api/src/data/axes.ts'
+import { PHILOSOPHERS } from '../../api/src/data/philosophers.ts'
 import { OG_SIZE, SITE_NAME } from '../src/lib/og.ts'
+import { typePhilosopher } from '../src/lib/og-philosopher.ts'
 
 const TAGLINE = 'あなたの考え方に近い古代ギリシャの哲学者は？'
 
@@ -29,33 +32,61 @@ const loadFont = async (text: string): Promise<ArrayBuffer> => {
 const poles = (code: string) =>
     AXES.map((axis, index) => (code[index] === axis.negativeCode ? axis.negative : axis.positive))
 
-const render = (type: (typeof TYPES)[number]) =>
-    h(
+// タイプの哲学者と、その画像（src/assets/<image>.png）
+const philosopherOf = (code: string) => typePhilosopher(code, AXES, PHILOSOPHERS)
+const imagePath = (image: string) => join(import.meta.dirname, '../src/assets', `${image}.png`)
+
+// 左に哲学者の画像と名前、右にタイプの文字
+const render = (type: (typeof TYPES)[number]) => {
+    const philosopher = philosopherOf(type.code)
+    const image = `data:image/png;base64,${readFileSync(imagePath(philosopher.image)).toString('base64')}`
+    return h(
         'div',
         {
             style: {
                 width: '100%',
                 height: '100%',
                 display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
                 alignItems: 'center',
+                padding: '0 48px',
                 background: '#f7f3ea',
                 color: '#2b2620',
                 border: '16px solid #8a5a2b',
                 fontFamily: 'Noto Serif JP',
             },
         },
-        h('div', { style: { fontSize: 36, color: '#6b6257' } }, TAGLINE),
-        h('div', { style: { fontSize: 96, marginTop: 24 } }, type.name),
-        h('div', { style: { fontSize: 64, color: '#8a5a2b', letterSpacing: 16 } }, type.code),
-        h('div', { style: { fontSize: 30, color: '#6b6257', marginTop: 24 } }, poles(type.code).join(' / ')),
-        h('div', { style: { fontSize: 32, marginTop: 40 } }, SITE_NAME),
+        h(
+            'div',
+            { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', width: 400 } },
+            h('img', { src: image, height: 440, style: { objectFit: 'contain', maxWidth: 400 } }),
+            h('div', { style: { fontSize: 32, marginTop: 12 } }, philosopher.name),
+        ),
+        h(
+            'div',
+            {
+                style: {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    flex: 1,
+                    marginLeft: 32,
+                },
+            },
+            h('div', { style: { fontSize: 28, color: '#6b6257' } }, TAGLINE),
+            h('div', { style: { fontSize: 72, marginTop: 24 } }, type.name),
+            h('div', { style: { fontSize: 56, color: '#8a5a2b', letterSpacing: 16 } }, type.code),
+            h('div', { style: { fontSize: 26, color: '#6b6257', marginTop: 20 } }, poles(type.code).join(' / ')),
+            h('div', { style: { fontSize: 30, marginTop: 36 } }, SITE_NAME),
+        ),
     )
+}
 
-const text = [TAGLINE, SITE_NAME, ' /', ...TYPES.flatMap((type) => [type.name, type.code, ...poles(type.code)])].join(
-    '',
-)
+const text = [
+    TAGLINE,
+    SITE_NAME,
+    ' /',
+    ...TYPES.flatMap((type) => [type.name, type.code, ...poles(type.code), philosopherOf(type.code).name]),
+].join('')
 const font = await loadFont([...new Set(text)].join(''))
 const outDir = join(import.meta.dirname, '../public/og')
 mkdirSync(outDir, { recursive: true })
@@ -69,4 +100,15 @@ for (const type of TYPES) {
 // どのタイプ名で描いたかを残す。テストで今の TYPES と比べ、名前を変えて作り直し忘れたら落とす
 const manifest = Object.fromEntries(TYPES.map((type) => [type.code, type.name]))
 writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+// どの哲学者のどの画像で描いたかも残す。テストで今のデータ・画像と比べ、変えて作り直し忘れたら落とす
+const philosophers = Object.fromEntries(
+    TYPES.map((type) => {
+        const philosopher = philosopherOf(type.code)
+        const imageSha256 = createHash('sha256')
+            .update(readFileSync(imagePath(philosopher.image)))
+            .digest('hex')
+        return [type.code, { philosopher: philosopher.id, imageSha256 }]
+    }),
+)
+writeFileSync(join(outDir, 'philosophers.json'), `${JSON.stringify(philosophers, null, 2)}\n`)
 console.log(`wrote ${TYPES.length} images to ${outDir}`)
