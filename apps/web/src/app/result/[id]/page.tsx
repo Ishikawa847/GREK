@@ -31,7 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // 強みの印（✓）と弱みの印（△）。線だけの SVG で、色は currentColor（カードの種類で変える）
-function QualityMark({ kind }: { kind: 'strength' | 'weakness' }) {
+type QualityKind = 'strength' | 'weakness'
+
+function QualityMark({ kind }: { kind: QualityKind }) {
     return (
         <svg
             className="quality-mark"
@@ -56,7 +58,7 @@ function QualityCard({
     title,
     items,
 }: {
-    kind: 'strength' | 'weakness'
+    kind: QualityKind
     title: string
     items: readonly { title: string; description: string }[]
 }) {
