@@ -8,6 +8,7 @@ import { cache } from 'react'
 import { api } from '@/lib/api'
 import { resultMetadata, siteOrigin } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
+import { TocLink } from './toc-link'
 import { resultUrl, shareText, xShareUrl } from '@/lib/result-share'
 import { loadStats, sharePer100, typeRatio, typeShare } from '@/lib/stats'
 import { traitSlider } from '@/lib/trait-slider'
@@ -31,6 +32,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const result = await getResult(id)
     return resultMetadata(result.type, siteOrigin(getCloudflareContext().env.SITE_ORIGIN, await headers()))
 }
+
+// 目次に載せる節。節の id と見出しの文言はここから取り、目次のリンクと食い違わないようにする
+const RESULT_SECTIONS = {
+    traits: { id: 'traits', label: '性格特性', tocLabel: '性格特性' },
+    qualities: { id: 'qualities', label: '強みと弱み', tocLabel: '強みと弱み' },
+    // 目次では短くして、390px 幅でも1行に収める
+    opposite: { id: 'opposite', label: 'あなたと正反対のタイプ', tocLabel: '正反対のタイプ' },
+} as const
 
 // 強みの印（✓）と弱みの印（△）。線だけの SVG で、色は currentColor（カードの種類で変える）
 type QualityKind = 'strength' | 'weakness'
@@ -163,75 +172,108 @@ export default async function ResultPage({ params }: Props) {
                 <CopyLinkButton url={pageUrl} />
             </div>
 
-            <h2>性格特性</h2>
-            <p className="muted">
-                あなたのタイプは、この4つの軸で決まります。%は、それぞれの軸でどちらの極にどれだけ寄っているかを表します。端に近いほど、その傾向が日々の考え方や行動に表れやすくなります。
-            </p>
-            {result.axes.map((axis) => {
-                const percent: unknown = (result.percents as Record<string, unknown>)[axis.id]
-                // axes と percents の軸がずれていたら、NaN% を出さずにエラーにする
-                if (typeof percent !== 'number') throw new Error(`percent not found for axis ${axis.id}`)
-                const trait = traitOf(result.traits, axis.id)
-                const slider = traitSlider(trait)
-                return (
-                    <div key={axis.id} className={`card trait lean-${slider.side}`}>
-                        <div className="trait-head">
-                            <span className="muted">{axis.name}</span>
-                            <strong className="trait-score">
-                                <span className="trait-percent">{trait.percent}%</span> {trait.label}
-                            </strong>
+            {/* 縦に長い結果画面で、読みたい節にすぐ飛べるようにする */}
+            <nav className="result-toc" aria-label="結果の目次">
+                {/* list-style: none でも Safari の VoiceOver にリストとして読ませるため、role="list" を付ける */}
+                <ul role="list">
+                    {Object.values(RESULT_SECTIONS).map((section) => (
+                        <li key={section.id}>
+                            <TocLink id={section.id}>{section.tocLabel}</TocLink>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+
+            <section
+                id={RESULT_SECTIONS.traits.id}
+                className="result-section"
+                tabIndex={-1}
+                aria-labelledby={`${RESULT_SECTIONS.traits.id}-heading`}
+            >
+                <h2 id={`${RESULT_SECTIONS.traits.id}-heading`}>{RESULT_SECTIONS.traits.label}</h2>
+                <p className="muted">
+                    あなたのタイプは、この4つの軸で決まります。%は、それぞれの軸でどちらの極にどれだけ寄っているかを表します。端に近いほど、その傾向が日々の考え方や行動に表れやすくなります。
+                </p>
+                {result.axes.map((axis) => {
+                    const percent: unknown = (result.percents as Record<string, unknown>)[axis.id]
+                    // axes と percents の軸がずれていたら、NaN% を出さずにエラーにする
+                    if (typeof percent !== 'number') throw new Error(`percent not found for axis ${axis.id}`)
+                    const trait = traitOf(result.traits, axis.id)
+                    const slider = traitSlider(trait)
+                    return (
+                        <div key={axis.id} className={`card trait lean-${slider.side}`}>
+                            <div className="trait-head">
+                                <span className="muted">{axis.name}</span>
+                                <strong className="trait-score">
+                                    <span className="trait-percent">{trait.percent}%</span> {trait.label}
+                                </strong>
+                            </div>
+                            {/* 読み上げでは両極の % を1つの画像として読ませ、丸の文字や棒は読ませない */}
+                            <div
+                                className="trait-slider"
+                                role="img"
+                                aria-label={`${axis.negative} ${100 - percent}%、${axis.positive} ${percent}%`}
+                            >
+                                <span className="trait-pole pole-left" aria-hidden="true">
+                                    {axis.negativeCode}
+                                </span>
+                                <span className="trait-track" aria-hidden="true">
+                                    <span
+                                        className="trait-fill"
+                                        style={{ width: `${slider.fillPercent}%`, [slider.side]: 0 }}
+                                    />
+                                    <span className="trait-marker" style={{ left: `${slider.markerPercent}%` }} />
+                                </span>
+                                <span className="trait-pole pole-right" aria-hidden="true">
+                                    {axis.positiveCode}
+                                </span>
+                            </div>
+                            <div className="trait-names">
+                                <span className="pole-left">{axis.negative}</span>
+                                <span className="pole-right">{axis.positive}</span>
+                            </div>
+                            <p className="trait-description">{trait.description}</p>
                         </div>
-                        {/* 読み上げでは両極の % を1つの画像として読ませ、丸の文字や棒は読ませない */}
-                        <div
-                            className="trait-slider"
-                            role="img"
-                            aria-label={`${axis.negative} ${100 - percent}%、${axis.positive} ${percent}%`}
-                        >
-                            <span className="trait-pole pole-left" aria-hidden="true">
-                                {axis.negativeCode}
-                            </span>
-                            <span className="trait-track" aria-hidden="true">
-                                <span
-                                    className="trait-fill"
-                                    style={{ width: `${slider.fillPercent}%`, [slider.side]: 0 }}
-                                />
-                                <span className="trait-marker" style={{ left: `${slider.markerPercent}%` }} />
-                            </span>
-                            <span className="trait-pole pole-right" aria-hidden="true">
-                                {axis.positiveCode}
-                            </span>
-                        </div>
-                        <div className="trait-names">
-                            <span className="pole-left">{axis.negative}</span>
-                            <span className="pole-right">{axis.positive}</span>
-                        </div>
-                        <p className="trait-description">{trait.description}</p>
-                    </div>
-                )
-            })}
+                    )
+                })}
+            </section>
 
             {/* 強みと弱みを見比べやすく、PC では左右2列、狭い画面では縦に並べる */}
-            <h2>強みと弱み</h2>
-            <div className="quality-columns">
-                <QualityCard kind="strength" title="あなたの強み" items={result.strengths} />
-                <QualityCard kind="weakness" title="あなたの弱み" items={result.weaknesses} />
-            </div>
+            <section
+                id={RESULT_SECTIONS.qualities.id}
+                className="result-section"
+                tabIndex={-1}
+                aria-labelledby={`${RESULT_SECTIONS.qualities.id}-heading`}
+            >
+                <h2 id={`${RESULT_SECTIONS.qualities.id}-heading`}>{RESULT_SECTIONS.qualities.label}</h2>
+                <div className="quality-columns">
+                    <QualityCard kind="strength" title="あなたの強み" items={result.strengths} />
+                    <QualityCard kind="weakness" title="あなたの弱み" items={result.weaknesses} />
+                </div>
+            </section>
 
             {/* 4文字をすべて反対の極にしたタイプ。自分のタイプの輪郭を、反対側から見せる */}
-            <h2>あなたと正反対のタイプ</h2>
-            <section className="opposite-card">
-                {oppositeImage && (
-                    <div className="opposite-portrait">
-                        <Image src={oppositeImage} alt={result.opposite.philosopher.name} />
+            <section
+                id={RESULT_SECTIONS.opposite.id}
+                className="result-section"
+                tabIndex={-1}
+                aria-labelledby={`${RESULT_SECTIONS.opposite.id}-heading`}
+            >
+                <h2 id={`${RESULT_SECTIONS.opposite.id}-heading`}>{RESULT_SECTIONS.opposite.label}</h2>
+                <div className="opposite-card">
+                    {oppositeImage && (
+                        <div className="opposite-portrait">
+                            <Image src={oppositeImage} alt={result.opposite.philosopher.name} />
+                        </div>
+                    )}
+                    <div className="opposite-body">
+                        <p className="opposite-code muted">
+                            {result.opposite.code}・{result.opposite.philosopher.name}
+                        </p>
+                        <p className="opposite-name">{result.opposite.name}</p>
+                        <p className="opposite-poles">{result.opposite.poles.join(' / ')}</p>
+                        <p className="opposite-description">{result.opposite.description}</p>
                     </div>
-                )}
-                <div className="opposite-body">
-                    <p className="opposite-code muted">
-                        {result.opposite.code}・{result.opposite.philosopher.name}
-                    </p>
-                    <p className="opposite-name">{result.opposite.name}</p>
-                    <p className="opposite-poles">{result.opposite.poles.join(' / ')}</p>
-                    <p className="opposite-description">{result.opposite.description}</p>
                 </div>
             </section>
 
