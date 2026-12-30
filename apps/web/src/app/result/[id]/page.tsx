@@ -176,9 +176,10 @@ export default async function ResultPage({ params }: Props) {
                 <ul role="list">
                     {Object.values(RESULT_SECTIONS).map((section) => (
                         <li key={section.id}>
-                            <a className="result-toc-link" href={`#${section.id}`}>
+                            {/* 素の <a> だと、ハッシュ移動の履歴に Next.js の state が付かず、別の画面から「戻る」で画面が戻らない。Link を使う */}
+                            <Link className="result-toc-link" href={`#${section.id}`}>
                                 {section.label}
-                            </a>
+                            </Link>
                         </li>
                     ))}
                 </ul>
