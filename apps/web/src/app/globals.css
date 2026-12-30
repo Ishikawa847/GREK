@@ -5,6 +5,8 @@
     --accent: #8a5a2b;
     --line: #d9cfbf;
     --card: #fffdf8;
+    /* 性格特性のスライダーの棒の地 */
+    --track: #ece4d6;
     /* 結果画面の哲学者の言葉 */
     --quote: #5e3c1b;
 }
@@ -257,7 +259,7 @@ h2 {
 .trait-slider {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     margin-top: 16px;
 }
 
@@ -287,7 +289,7 @@ h2 {
     flex: 1;
     height: 12px;
     border-radius: 999px;
-    background: #ece4d6;
+    background: var(--track);
 }
 
 .trait-fill {
