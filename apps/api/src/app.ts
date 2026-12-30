@@ -116,14 +116,16 @@ export const createApp = (store: Store) =>
                 if (qualities.strengths.length === 0 || qualities.weaknesses.length === 0) {
                     throw new Error(`type qualities not found for ${diagnosis.typeCode}`)
                 }
+                // 寄っている極はタイプコードの文字で決める（50% ちょうどの軸も、同点ルールで選ばれた極にそろう）
+                const poles = typePoles(diagnosis.typeCode, axes)
                 // 正反対のタイプ（4文字をすべて反対の極にしたタイプ）とその哲学者。見つからなければデータの不備として 500
                 const oppositeCode = oppositeTypeCode(diagnosis.typeCode, axes)
                 const oppositeType = types.find((candidate) => candidate.code === oppositeCode)
                 if (!oppositeType) throw new Error(`opposite type not found for ${diagnosis.typeCode}`)
                 const oppositePhilosopher = typePhilosopher(oppositeCode, axes, philosophers)
+                // 正反対のタイプの極は、自分のタイプの極の反対
+                const oppositePoles = axes.map((axis) => (poles[axis.id] === -1 ? axis.positive : axis.negative))
                 const percents = toPercent(diagnosis.sums, diagnosis.counts)
-                // 寄っている極はタイプコードの文字で決める（50% ちょうどの軸も、同点ルールで選ばれた極にそろう）
-                const poles = typePoles(diagnosis.typeCode, axes)
                 return c.json({
                     id: diagnosis.id,
                     type: { code: type.code, name: type.name, description: type.description },
@@ -165,6 +167,8 @@ export const createApp = (store: Store) =>
                         code: oppositeType.code,
                         name: oppositeType.name,
                         description: oppositeType.description,
+                        // 4つの極の名前（軸の順）
+                        poles: oppositePoles,
                         philosopher: {
                             id: oppositePhilosopher.id,
                             name: oppositePhilosopher.name,

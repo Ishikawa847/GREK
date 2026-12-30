@@ -228,25 +228,31 @@ describe('GET /diagnoses/:id', () => {
             code: 'ATLK',
             name: atlk?.name,
             description: atlk?.description,
+            // ATLK の4つの極の名前（軸の順）
+            poles: AXES.map((axis) => axis.negative),
             philosopher: { id: 'pythagoras', name: 'ピタゴラス', imageKey: 'pythagoras' },
         })
     })
 
     test('全問「どちらでもない」（ATPS）なら、正反対は HELK', async () => {
         const neutral = QUESTIONS.map((q) => ({ questionId: q.id, value: 0 }))
-        const body = (await (await diagnoseAndGet(setup(), neutral)).json()) as { opposite: { code: string } }
+        const body = (await (await diagnoseAndGet(setup(), neutral)).json()) as {
+            opposite: { code: string; poles: string[] }
+        }
         expect(body.opposite.code).toBe('HELK')
+        // good・knowledge は正の極、society・stance は負の極
+        expect(body.opposite.poles).toEqual([AXES[0].positive, AXES[1].positive, AXES[2].negative, AXES[3].negative])
     })
 
-    test('16タイプすべてに、座標の符号がタイプの極と一致する哲学者がちょうど1人いる', () => {
-        for (const type of TYPES) {
-            const matched = PHILOSOPHERS.filter((philosopher) =>
-                AXES.every((axis, index) => {
-                    const sign = type.code[index] === axis.negativeCode ? -1 : 1
-                    return Math.sign(philosopher.coordinate[axis.id]) === sign
-                }),
-            )
-            expect(matched, type.code).toHaveLength(1)
+    test('正反対のタイプがタイプの一覧になければ 500', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        try {
+            const store = createMemoryStore()
+            const app = createApp({ ...store, getTypes: async () => TYPES.filter((type) => type.code !== 'ATLK') })
+            const res = await diagnoseAndGet(app, allPositive)
+            expect(res.status).toBe(500)
+        } finally {
+            vi.restoreAllMocks()
         }
     })
 

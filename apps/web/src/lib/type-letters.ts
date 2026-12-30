@@ -15,17 +15,3 @@ export const typeLetters = (axes: readonly Axis[], traits: readonly Trait[]): { 
         const trait = traitOf(traits, axis.id)
         return { code: trait.code, label: trait.label }
     })
-
-type PoleAxis = { id: string; negative: string; positive: string; negativeCode: string; positiveCode: string }
-
-// タイプコードの各文字を、軸の順にその極の名前にする（正反対のタイプの4つの極を出すため）。
-// 長さが合わない・軸にない文字なら、誤った名前を出さずにエラーにする
-export const typeCodePoleLabels = (axes: readonly PoleAxis[], typeCode: string): string[] => {
-    if (typeCode.length !== axes.length) throw new Error(`invalid type code ${typeCode}`)
-    return axes.map((axis, index) => {
-        const letter = typeCode[index]
-        if (letter === axis.negativeCode) return axis.negative
-        if (letter === axis.positiveCode) return axis.positive
-        throw new Error(`invalid type code ${typeCode} for axis ${axis.id}`)
-    })
-}

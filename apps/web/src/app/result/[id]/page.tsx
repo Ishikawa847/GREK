@@ -11,7 +11,7 @@ import { philosopherImage } from '@/lib/philosopher-images'
 import { resultUrl, shareText, xShareUrl } from '@/lib/result-share'
 import { loadStats, sharePer100, typeRatio, typeShare } from '@/lib/stats'
 import { traitSlider } from '@/lib/trait-slider'
-import { traitOf, typeCodePoleLabels, typeLetters } from '@/lib/type-letters'
+import { traitOf, typeLetters } from '@/lib/type-letters'
 import { CopyLinkButton } from './copy-link-button'
 
 export const dynamic = 'force-dynamic'
@@ -92,7 +92,6 @@ export default async function ResultPage({ params }: Props) {
     const image = philosopherImage(result.philosopher.imageKey)
     const letters = typeLetters(result.axes, result.traits)
     const oppositeImage = philosopherImage(result.opposite.philosopher.imageKey)
-    const oppositePoles = typeCodePoleLabels(result.axes, result.opposite.code)
     // シェアする URL は generateMetadata の OGP と同じオリジンで作る
     const pageUrl = resultUrl(siteOrigin(getCloudflareContext().env.SITE_ORIGIN, await headers()), id)
     const xUrl = xShareUrl({
@@ -231,7 +230,7 @@ export default async function ResultPage({ params }: Props) {
                         {result.opposite.code}・{result.opposite.philosopher.name}
                     </p>
                     <p className="opposite-name">{result.opposite.name}</p>
-                    <p className="opposite-poles">{oppositePoles.join(' / ')}</p>
+                    <p className="opposite-poles">{result.opposite.poles.join(' / ')}</p>
                     <p className="opposite-description">{result.opposite.description}</p>
                 </div>
             </section>

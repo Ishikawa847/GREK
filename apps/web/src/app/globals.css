@@ -518,7 +518,7 @@ h2 {
     display: flex;
     flex-wrap: wrap;
     gap: 20px 24px;
-    align-items: flex-start;
+    align-items: center;
     margin: 16px 0;
     padding: 24px 28px;
     border: 1px solid var(--line);
@@ -539,7 +539,8 @@ h2 {
 }
 
 .opposite-body {
-    flex: 1 1 240px;
+    /* 390px 幅でも肖像の右に並ぶ幅（中身 316px ≥ 肖像 96px + 間 16px + 本文 180px） */
+    flex: 1 1 180px;
     min-width: 0;
 }
 
@@ -567,6 +568,7 @@ h2 {
 
 @media (max-width: 520px) {
     .opposite-card {
+        gap: 16px;
         padding: 20px;
     }
 
