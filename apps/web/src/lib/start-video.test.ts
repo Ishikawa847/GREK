@@ -5,7 +5,6 @@ import {
     nextCandidate,
     playbackReducer,
     START_OVERLAY_OPACITY,
-    START_PANEL_OPACITY,
     startBackground,
     videoCandidates,
     type PlaybackState,
@@ -158,7 +157,6 @@ describe('文字のコントラスト', () => {
 
     const BG = cssColor('bg')
     const FG = cssColor('fg')
-    const MUTED = cssColor('muted')
     const BLACK: Rgb = [0, 0, 0]
     const WHITE: Rgb = [255, 255, 255]
 
@@ -167,23 +165,22 @@ describe('文字のコントラスト', () => {
         expect(contrastRatio(WHITE, WHITE)).toBeCloseTo(1, 5)
     })
 
-    test('層と下地は --bg の色で、不透明度は定数と同じ', () => {
+    test('層は --bg の色で、不透明度は定数と同じ', () => {
         const overlay = ruleBody('.start-background-overlay')
         expect(overlay).toMatch(/background:\s*var\(--bg\)/)
         expect(Number(overlay.match(/opacity:\s*([\d.]+)/)?.[1])).toBe(START_OVERLAY_OPACITY)
-
-        const panel = ruleBody('.start-panel')
-        const percent = panel.match(/background:\s*color-mix\(in srgb, var\(--bg\) ([\d.]+)%, transparent\)/)?.[1]
-        expect(Number(percent) / 100).toBe(START_PANEL_OPACITY)
     })
 
-    // 動画が真っ黒でも真っ白でも、生成り色の層と文字の下地を重ねた後の色に対して 4.5:1 以上
+    test('文字の後ろに下地を敷かない（動画の上に直接乗る）', () => {
+        expect(ruleBody('.start-content')).not.toMatch(/background/)
+    })
+
+    // 下地がないので、文字は --fg だけを使う。動画が真っ黒でも真っ白でも、層を重ねた後の色に対して 4.5:1 以上
     test.each([
         ['黒', BLACK],
         ['白', WHITE],
-    ])('動画が%sのときも、本文と薄い文字が 4.5:1 以上', (_, video) => {
-        const background = mix(BG, mix(BG, video, START_OVERLAY_OPACITY), START_PANEL_OPACITY)
+    ])('動画が%sのときも、本文が 4.5:1 以上', (_, video) => {
+        const background = mix(BG, video, START_OVERLAY_OPACITY)
         expect(contrastRatio(FG, background)).toBeGreaterThanOrEqual(4.5)
-        expect(contrastRatio(MUTED, background)).toBeGreaterThanOrEqual(4.5)
     })
 })

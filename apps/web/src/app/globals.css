@@ -593,16 +593,16 @@ h2 {
     position: absolute;
     inset: 0;
     background: var(--bg);
-    opacity: 0.55;
+    opacity: 0.65;
 }
 
 /* 動画の上でも薄い文字が読めるよう、本文に生成り色の下地を敷く。不透明度は src/lib/start-video.ts の定数と同じ（テストで確かめる） */
-.start-panel {
+/* 見出し・説明・ボタンは下地を敷かず、動画（と層）の上に直接置く。文字は --fg だけを使う */
+.start-content {
     position: relative;
     z-index: 1;
     padding: 24px 16px;
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    color: var(--fg);
 }
 
 /* 背景の動画を止める・流すボタン。画面の右下に固定する */

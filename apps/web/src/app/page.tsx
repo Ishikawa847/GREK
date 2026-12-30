@@ -1,16 +1,13 @@
-import Image from 'next/image'
 import Link from 'next/link'
-import logo from '@/assets/logo.png'
 import { StartVideo } from './start-video'
 
 export default function StartPage() {
     return (
         <>
-            {/* 動画の上でも薄い文字が読めるよう、生成り色の下地を敷く */}
-            <div className="center start-panel">
-                <Image src={logo} alt="GREK" width={240} priority />
+            {/* 下地を敷かず、動画の上に直接置く。動画が暗くても読めるよう、文字は --fg だけを使う（層の濃さはテストで確かめる） */}
+            <div className="center start-content">
                 <h1>あなたはどの古代ギリシャ哲学者？</h1>
-                <p className="muted">
+                <p>
                     20の問いに、どのくらい当てはまるかを7段階で答えてください。
                     <br />
                     考え方を4つの軸で16のタイプに分け、いちばん近い哲学者を示します。
