@@ -36,6 +36,18 @@ export default async function ResultPage({ params }: Props) {
 
     return (
         <>
+            {/* ページの最初の見出しはタイプ名（h1）にしたいので、ここは「あなたのタイプ」と同じ添え書きにする */}
+            <p className="center muted">あなたに近い哲学者</p>
+            <div className="card philosopher">
+                {image && <Image src={image} alt={result.philosopher.name} />}
+                <div>
+                    <strong>{result.philosopher.name}</strong>
+                    {result.philosopher.school && <span className="muted">（{result.philosopher.school}）</span>}
+                    <p>{result.philosopher.description}</p>
+                    <blockquote className="muted">「{result.philosopher.quote}」</blockquote>
+                </div>
+            </div>
+
             <p className="center muted">あなたのタイプ</p>
             <h1 className="center">
                 {result.type.name}
@@ -84,17 +96,6 @@ export default async function ResultPage({ params }: Props) {
                     </div>
                 )
             })}
-
-            <h2>近い哲学者</h2>
-            <div className="card philosopher">
-                {image && <Image src={image} alt={result.philosopher.name} />}
-                <div>
-                    <strong>{result.philosopher.name}</strong>
-                    {result.philosopher.school && <span className="muted">（{result.philosopher.school}）</span>}
-                    <p>{result.philosopher.description}</p>
-                    <blockquote className="muted">「{result.philosopher.quote}」</blockquote>
-                </div>
-            </div>
 
             <p className="center">
                 <Link href="/quiz" className="button">
