@@ -121,6 +121,8 @@ export function StartVideo() {
                         playsInline
                         preload="auto"
                         poster={background?.poster}
+                        // 自動再生を断られると loadeddata が来ない端末があるので、loadedmetadata でも見る（二重に呼んでも害はない）
+                        onLoadedMetadata={settle}
                         onLoadedData={settle}
                         onPlaying={() => dispatch({ type: 'playing' })}
                         onPause={() => dispatch({ type: 'pause' })}
