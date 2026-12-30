@@ -8,9 +8,11 @@ import { cache } from 'react'
 import { api } from '@/lib/api'
 import { resultMetadata, siteOrigin } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
+import { resultUrl, shareText, xShareUrl } from '@/lib/result-share'
 import { loadStats, sharePer100, typeRatio, typeShare } from '@/lib/stats'
 import { traitSlider } from '@/lib/trait-slider'
 import { traitOf, typeLetters } from '@/lib/type-letters'
+import { CopyLinkButton } from './copy-link-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -89,6 +91,16 @@ export default async function ResultPage({ params }: Props) {
     const share = typeShareOfAll && ratio !== null && { total: typeShareOfAll.total, per100: sharePer100(ratio) }
     const image = philosopherImage(result.philosopher.imageKey)
     const letters = typeLetters(result.axes, result.traits)
+    // シェアする URL は generateMetadata の OGP と同じオリジンで作る
+    const pageUrl = resultUrl(siteOrigin(getCloudflareContext().env.SITE_ORIGIN, await headers()), id)
+    const xUrl = xShareUrl({
+        text: shareText({
+            typeName: result.type.name,
+            typeCode: result.type.code,
+            philosopherName: result.philosopher.name,
+        }),
+        url: pageUrl,
+    })
 
     return (
         <>
@@ -121,6 +133,13 @@ export default async function ResultPage({ params }: Props) {
                 </ol>
             </section>
             <p>{result.type.description}</p>
+            {/* 外部のスクリプトは読み込まず、X は投稿画面へのリンクだけにする */}
+            <div className="result-share">
+                <a className="result-share-button result-share-x" href={xUrl} target="_blank" rel="noopener noreferrer">
+                    X でシェア
+                </a>
+                <CopyLinkButton url={pageUrl} />
+            </div>
             {share && (
                 <section className="card share">
                     {/* 100個の点のうち、100人あたりの人数だけ塗る。点は1つずつ読み上げず、図全体に説明を付ける */}
