@@ -11,7 +11,7 @@ import { philosopherImage } from '@/lib/philosopher-images'
 import { resultUrl, shareText, xShareUrl } from '@/lib/result-share'
 import { loadStats, sharePer100, typeRatio, typeShare } from '@/lib/stats'
 import { traitSlider } from '@/lib/trait-slider'
-import { traitOf, typeLetters } from '@/lib/type-letters'
+import { traitOf, typeCodePoleLabels, typeLetters } from '@/lib/type-letters'
 import { CopyLinkButton } from './copy-link-button'
 
 export const dynamic = 'force-dynamic'
@@ -91,6 +91,8 @@ export default async function ResultPage({ params }: Props) {
     const share = typeShareOfAll && ratio !== null && { total: typeShareOfAll.total, per100: sharePer100(ratio) }
     const image = philosopherImage(result.philosopher.imageKey)
     const letters = typeLetters(result.axes, result.traits)
+    const oppositeImage = philosopherImage(result.opposite.philosopher.imageKey)
+    const oppositePoles = typeCodePoleLabels(result.axes, result.opposite.code)
     // シェアする URL は generateMetadata の OGP と同じオリジンで作る
     const pageUrl = resultUrl(siteOrigin(getCloudflareContext().env.SITE_ORIGIN, await headers()), id)
     const xUrl = xShareUrl({
@@ -215,6 +217,24 @@ export default async function ResultPage({ params }: Props) {
                 <QualityCard kind="strength" title="あなたの強み" items={result.strengths} />
                 <QualityCard kind="weakness" title="あなたの弱み" items={result.weaknesses} />
             </div>
+
+            {/* 4文字をすべて反対の極にしたタイプ。自分のタイプの輪郭を、反対側から見せる */}
+            <h2>あなたと正反対のタイプ</h2>
+            <section className="opposite-card">
+                {oppositeImage && (
+                    <div className="opposite-portrait">
+                        <Image src={oppositeImage} alt={result.opposite.philosopher.name} />
+                    </div>
+                )}
+                <div className="opposite-body">
+                    <p className="opposite-code muted">
+                        {result.opposite.code}・{result.opposite.philosopher.name}
+                    </p>
+                    <p className="opposite-name">{result.opposite.name}</p>
+                    <p className="opposite-poles">{oppositePoles.join(' / ')}</p>
+                    <p className="opposite-description">{result.opposite.description}</p>
+                </div>
+            </section>
 
             <p className="center">
                 <Link href="/quiz" className="button">

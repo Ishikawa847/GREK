@@ -3,11 +3,13 @@ import type { Answer, Axis, Coordinate, Philosopher, PhilosopherId, Question } f
 import {
     diagnose,
     InvalidAnswersError,
+    oppositeTypeCode,
     sumByAxis,
     toCoordinate,
     toPercent,
     toTypeCode,
     toValue,
+    typePhilosopher,
     typePoles,
     validateAnswers,
     validateDefinitions,
@@ -368,5 +370,80 @@ describe('diagnose', () => {
 
     test('回答が不正なら計算せずにエラー', () => {
         expect(() => diagnose([], questions, axes, philosophers)).toThrow(InvalidAnswersError)
+    })
+})
+
+describe('oppositeTypeCode', () => {
+    // 16タイプ（各軸の2文字の組み合わせ）
+    const allTypeCodes = axes.reduce<string[]>(
+        (codes, axis) => codes.flatMap((code) => [code + axis.negativeCode, code + axis.positiveCode]),
+        [''],
+    )
+
+    test('各文字を軸のもう一方の極にする（HEPS ↔ ATLK）', () => {
+        expect(oppositeTypeCode('HEPS', axes)).toBe('ATLK')
+        expect(oppositeTypeCode('ATLK', axes)).toBe('HEPS')
+    })
+
+    test('極が混ざったタイプも各文字を反対にする（ATPS ↔ HELK）', () => {
+        expect(oppositeTypeCode('ATPS', axes)).toBe('HELK')
+        expect(oppositeTypeCode('HELK', axes)).toBe('ATPS')
+    })
+
+    test('2回求めると元のタイプに戻る', () => {
+        for (const code of allTypeCodes) {
+            expect(oppositeTypeCode(oppositeTypeCode(code, axes), axes)).toBe(code)
+        }
+    })
+
+    test('16タイプすべてで、正反対も16タイプのどれかになり、重ならない', () => {
+        expect(allTypeCodes).toHaveLength(16)
+        const opposites = allTypeCodes.map((code) => oppositeTypeCode(code, axes))
+        for (const opposite of opposites) expect(allTypeCodes).toContain(opposite)
+        expect(new Set(opposites).size).toBe(16)
+        // 自分自身が正反対になるタイプはない
+        allTypeCodes.forEach((code, index) => expect(opposites[index]).not.toBe(code))
+    })
+
+    test.each(['', 'HEP', 'HEPSX', 'XEPS', 'HEPA', 'heps'])('不正なタイプコード %j はエラー', (code) => {
+        expect(() => oppositeTypeCode(code, axes)).toThrow()
+    })
+
+    test('軸の定義が欠けていればエラー', () => {
+        expect(() => oppositeTypeCode('HEPS', axes.slice(0, 3))).toThrow()
+    })
+})
+
+describe('typePhilosopher', () => {
+    const fourPeople = [
+        philosopher('thales', { good: 2, knowledge: 2, society: 2, stance: 2 }),
+        philosopher('pythagoras', { good: -2, knowledge: -2, society: -2, stance: -2 }),
+        philosopher('plato', { good: -2, knowledge: -2, society: 2, stance: -2 }),
+        philosopher('socrates', { good: -2, knowledge: -2, society: 2, stance: 2 }),
+    ]
+
+    test('座標の符号がタイプの極とすべて一致する哲学者を返す', () => {
+        expect(typePhilosopher('HEPS', axes, fourPeople).id).toBe('thales')
+        expect(typePhilosopher('ATLK', axes, fourPeople).id).toBe('pythagoras')
+        expect(typePhilosopher('ATPK', axes, fourPeople).id).toBe('plato')
+    })
+
+    test('一致する哲学者がいなければエラー', () => {
+        expect(() => typePhilosopher('HELK', axes, fourPeople)).toThrow()
+    })
+
+    test('座標が 0 の軸は、どちらの極とも一致しない', () => {
+        const onAxis = [philosopher('zeno', { good: 0, knowledge: 2, society: 2, stance: 2 })]
+        expect(() => typePhilosopher('HEPS', axes, onAxis)).toThrow()
+        expect(() => typePhilosopher('AEPS', axes, onAxis)).toThrow()
+    })
+
+    test('一致する哲学者が2人以上いればエラー', () => {
+        const twins = [...fourPeople, philosopher('epicurus', { good: 1, knowledge: 1, society: 1, stance: 1 })]
+        expect(() => typePhilosopher('HEPS', axes, twins)).toThrow()
+    })
+
+    test('不正なタイプコードはエラー', () => {
+        expect(() => typePhilosopher('XEPS', axes, fourPeople)).toThrow()
     })
 })

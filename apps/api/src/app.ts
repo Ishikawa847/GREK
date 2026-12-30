@@ -6,8 +6,10 @@ import { z } from 'zod'
 import {
     diagnose,
     InvalidAnswersError,
+    oppositeTypeCode,
     SCALE_MAX,
     toPercent,
+    typePhilosopher,
     typePoles,
     type Diagnosis,
     type InvalidAnswersReason,
@@ -114,6 +116,11 @@ export const createApp = (store: Store) =>
                 if (qualities.strengths.length === 0 || qualities.weaknesses.length === 0) {
                     throw new Error(`type qualities not found for ${diagnosis.typeCode}`)
                 }
+                // 正反対のタイプ（4文字をすべて反対の極にしたタイプ）とその哲学者。見つからなければデータの不備として 500
+                const oppositeCode = oppositeTypeCode(diagnosis.typeCode, axes)
+                const oppositeType = types.find((candidate) => candidate.code === oppositeCode)
+                if (!oppositeType) throw new Error(`opposite type not found for ${diagnosis.typeCode}`)
+                const oppositePhilosopher = typePhilosopher(oppositeCode, axes, philosophers)
                 const percents = toPercent(diagnosis.sums, diagnosis.counts)
                 // 寄っている極はタイプコードの文字で決める（50% ちょうどの軸も、同点ルールで選ばれた極にそろう）
                 const poles = typePoles(diagnosis.typeCode, axes)
@@ -152,6 +159,17 @@ export const createApp = (store: Store) =>
                         description: philosopher.description,
                         quote: philosopher.quote,
                         imageKey: philosopher.image,
+                    },
+                    // 結果画面の「あなたと正反対のタイプ」
+                    opposite: {
+                        code: oppositeType.code,
+                        name: oppositeType.name,
+                        description: oppositeType.description,
+                        philosopher: {
+                            id: oppositePhilosopher.id,
+                            name: oppositePhilosopher.name,
+                            imageKey: oppositePhilosopher.image,
+                        },
                     },
                     createdAt: diagnosis.createdAt,
                 })

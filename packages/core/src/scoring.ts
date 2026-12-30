@@ -145,6 +145,35 @@ export const typePoles = (typeCode: string, axes: readonly Axis[]): PreferredSig
         }),
     )
 
+// タイプコードの各文字を、その軸のもう一方の極の文字にする（例: HEPS ↔ ATLK）。REQUIREMENTS.md 3.7
+export const oppositeTypeCode = (typeCode: string, axes: readonly Axis[]): string => {
+    if (typeCode.length !== AXIS_IDS.length) throw new Error(`invalid type code length: ${typeCode}`)
+    const poles = typePoles(typeCode, axes)
+    return AXIS_IDS.map((axisId) => {
+        const axis = axes.find((candidate) => candidate.id === axisId)
+        if (!axis) throw new Error(`axis not found: ${axisId}`)
+        return poles[axisId] === -1 ? axis.positiveCode : axis.negativeCode
+    }).join('')
+}
+
+// タイプを代表する哲学者。座標の符号が4軸すべてでタイプの極と一致する人物（座標が 0 の軸はどちらとも一致しない）
+// 16タイプに1人ずつの前提なので、いない・2人以上ならデータの不備としてエラーにする。REQUIREMENTS.md 3.7
+export const typePhilosopher = (
+    typeCode: string,
+    axes: readonly Axis[],
+    philosophers: readonly Philosopher[],
+): Philosopher => {
+    if (typeCode.length !== AXIS_IDS.length) throw new Error(`invalid type code length: ${typeCode}`)
+    const poles = typePoles(typeCode, axes)
+    const matched = philosophers.filter((philosopher) =>
+        AXIS_IDS.every((axisId) => Math.sign(philosopher.coordinate[axisId]) === poles[axisId]),
+    )
+    if (matched.length !== 1) {
+        throw new Error(`type ${typeCode} must have exactly one philosopher (found ${matched.length})`)
+    }
+    return matched[0]
+}
+
 // 前提と回答の検証 → 合計 → タイプコード・%・座標・近い哲学者
 export const diagnose = (
     answers: readonly Answer[],

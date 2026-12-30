@@ -513,6 +513,73 @@ h2 {
     }
 }
 
+/* 正反対のタイプのカード。左に哲学者の肖像、右にコード・タイプ名・4つの極・解説。狭い画面では折り返す */
+.opposite-card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 24px;
+    align-items: flex-start;
+    margin: 16px 0;
+    padding: 24px 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+}
+
+.opposite-portrait {
+    flex: none;
+    width: 120px;
+    height: 160px;
+}
+
+.opposite-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.opposite-body {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.opposite-code {
+    margin: 0;
+    font-size: 14px;
+}
+
+.opposite-name {
+    margin: 4px 0 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.opposite-poles {
+    margin: 4px 0 0;
+    color: var(--accent);
+    font-size: 13px;
+}
+
+.opposite-description {
+    margin: 12px 0 0;
+}
+
+@media (max-width: 520px) {
+    .opposite-card {
+        padding: 20px;
+    }
+
+    .opposite-portrait {
+        width: 96px;
+        height: 128px;
+    }
+
+    .opposite-name {
+        font-size: 22px;
+    }
+}
+
 /* 結果画面の最初（ヒーロー）。哲学者とタイプを中央にそろえて大きく出す */
 .hero {
     text-align: center;
