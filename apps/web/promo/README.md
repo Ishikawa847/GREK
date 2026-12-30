@@ -13,7 +13,7 @@
 
 ## 権利
 
-どれも、正方形版の動画と同じ作り方・素材（`apps/web/public/videos/LICENSE-NOTES.txt` の後半）。
+どれも、正方形版の動画と同じ作り方・素材（`apps/web/public/videos/LICENSE-NOTES.txt` の後半）。日本語の書体（Shippori Mincho B1）と音楽・効果音は動画だけで、画像の文字「GREK」は Cinzel。
 
 - 胸像の土台（顔・首・胸の3Dモデルと凹凸画像）: "Marble Bust 01" / Rico Cilliers / Poly Haven（CC0。商用利用可・クレジット不要）https://polyhaven.com/a/marble_bust_01
 - 書体: Shippori Mincho B1（日本語）、Cinzel（GREK）。SIL Open Font License 1.1（動画での商用利用可）
