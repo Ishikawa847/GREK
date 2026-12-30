@@ -11,3 +11,4 @@
 
 リポジトリでの名前（2026-12-30 付け替え）: philosophers-trailer-landscape-1280x720.{mp4,webm} → hero-landscape.{mp4,webm}、philosophers-trailer-portrait-720x1280.{mp4,webm} → hero-portrait.{mp4,webm}、
 poster-trailer-landscape-1280x720.jpg → hero-landscape.jpg、poster-trailer-portrait-720x1280.jpg → hero-portrait.jpg。中身は変えていない。
+生成に使ったコード（src/）はリポジトリに含めていない。

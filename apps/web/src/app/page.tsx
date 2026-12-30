@@ -7,7 +7,6 @@ import { HeroVideo } from './hero-video'
 export default function StartPage() {
     return (
         <>
-            <HeroVideo />
             {/* 動画の上でも薄い文字が読めるよう、生成り色の下地を敷く */}
             <div
                 className="center hero-panel"
@@ -26,6 +25,8 @@ export default function StartPage() {
                     </Link>
                 </p>
             </div>
+            {/* 背景は固定で中身の下に重なる（z-index）。Tab で最初に本文へ移るよう、本文の後ろに置く */}
+            <HeroVideo />
         </>
     )
 }
