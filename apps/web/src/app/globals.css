@@ -373,6 +373,11 @@ h2 {
     scroll-margin-top: 16px;
 }
 
+/* 目次から飛んだときにフォーカスを受ける節（tabIndex={-1}）。操作する要素ではないので、フォーカスの枠は出さない */
+.result-section:focus {
+    outline: none;
+}
+
 /* 目次から飛ぶときは滑らかに動かす。動きを減らす設定では動かさない */
 @media (prefers-reduced-motion: no-preference) {
     html {

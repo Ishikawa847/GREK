@@ -8,6 +8,7 @@ import { cache } from 'react'
 import { api } from '@/lib/api'
 import { resultMetadata, siteOrigin } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
+import { TocLink } from './toc-link'
 import { resultUrl, shareText, xShareUrl } from '@/lib/result-share'
 import { loadStats, sharePer100, typeRatio, typeShare } from '@/lib/stats'
 import { traitSlider } from '@/lib/trait-slider'
@@ -176,16 +177,13 @@ export default async function ResultPage({ params }: Props) {
                 <ul role="list">
                     {Object.values(RESULT_SECTIONS).map((section) => (
                         <li key={section.id}>
-                            {/* 素の <a> だと、ハッシュ移動の履歴に Next.js の state が付かず、別の画面から「戻る」で画面が戻らない。Link を使う */}
-                            <Link className="result-toc-link" href={`#${section.id}`}>
-                                {section.label}
-                            </Link>
+                            <TocLink id={section.id}>{section.label}</TocLink>
                         </li>
                     ))}
                 </ul>
             </nav>
 
-            <section id={RESULT_SECTIONS.traits.id} className="result-section">
+            <section id={RESULT_SECTIONS.traits.id} className="result-section" tabIndex={-1}>
                 <h2>{RESULT_SECTIONS.traits.label}</h2>
                 <p className="muted">
                     あなたのタイプは、この4つの軸で決まります。%は、それぞれの軸でどちらの極にどれだけ寄っているかを表します。端に近いほど、その傾向が日々の考え方や行動に表れやすくなります。
@@ -235,7 +233,7 @@ export default async function ResultPage({ params }: Props) {
             </section>
 
             {/* 強みと弱みを見比べやすく、PC では左右2列、狭い画面では縦に並べる */}
-            <section id={RESULT_SECTIONS.qualities.id} className="result-section">
+            <section id={RESULT_SECTIONS.qualities.id} className="result-section" tabIndex={-1}>
                 <h2>{RESULT_SECTIONS.qualities.label}</h2>
                 <div className="quality-columns">
                     <QualityCard kind="strength" title="あなたの強み" items={result.strengths} />
@@ -244,7 +242,7 @@ export default async function ResultPage({ params }: Props) {
             </section>
 
             {/* 4文字をすべて反対の極にしたタイプ。自分のタイプの輪郭を、反対側から見せる */}
-            <section id={RESULT_SECTIONS.opposite.id} className="result-section">
+            <section id={RESULT_SECTIONS.opposite.id} className="result-section" tabIndex={-1}>
                 <h2>{RESULT_SECTIONS.opposite.label}</h2>
                 <div className="opposite-card">
                     {oppositeImage && (
