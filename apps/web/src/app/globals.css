@@ -704,6 +704,15 @@ h2 {
 .start-content {
     position: relative;
     z-index: 1;
+    /* 画面の上下中央に置く。.container の上下の余白（32px + 64px）を引いた高さを取る。
+       svh はスマホのアドレスバーが出ているときの高さで、出入りしても位置が大きく動かない（非対応の端末は vh） */
+    min-height: calc(100vh - 96px);
+    min-height: calc(100svh - 96px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     padding: 24px 16px;
     color: var(--fg);
 }
