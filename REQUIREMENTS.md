@@ -109,6 +109,8 @@ toTypeCode(sums, answers, questions, axes)          → "AEPK" など
 toPercent(sums, counts)                             → Record<AxisId, 0〜100>
 toCoordinate(sums, counts)                          → Coordinate（-3〜3）
 typePoles(typeCode, axes)                           → 軸ごとの極（-1 / 1）
+oppositeTypeCode(typeCode, axes)                    → 各文字を軸のもう一方の極にしたタイプコード（HEPS ↔ ATLK）。長さ違い・軸にない文字はエラー
+typePhilosopher(typeCode, axes, philosophers)      → 座標の符号が4軸すべてタイプの極と一致する哲学者（16タイプに1人ずつ。いない・2人以上ならエラー）
 nearestPhilosopher(coord, list, preferred?)         → PhilosopherId   ← v1 を拡張（同距離ならタイプの極で選ぶ。3.3）
 diagnose(answers, questions, axes, philosophers)    → 上をまとめた結果
 ```
@@ -212,7 +214,7 @@ GREK/
 |---|---|
 | `GET /questions` | 有効な設問の `id` と `text`。軸・逆転・決め手かどうかは返さない |
 | `POST /diagnoses` | 回答 `[{ questionId, value }]` を Zod で検証（3.5）し、計算して保存する。`id` を返す |
-| `GET /diagnoses/:id` | タイプ（コード・名前・解説）、軸ごとの%、タイプの強み・弱み（`strengths`・`weaknesses`: 見出しと説明の配列。どちらかが1件もなければ 500。件数は seed のテストで見る）、性格特性（`traits`: 軸ごとに寄っている極・その度合いの%・極の解説。寄っている極はタイプコードの文字で決めるので、50% ちょうどの軸は同点ルール（3.4）で選ばれた極になる）、近い哲学者 |
+| `GET /diagnoses/:id` | タイプ（コード・名前・解説）、軸ごとの%、タイプの強み・弱み（`strengths`・`weaknesses`: 見出しと説明の配列。どちらかが1件もなければ 500。件数は seed のテストで見る）、性格特性（`traits`: 軸ごとに寄っている極・その度合いの%・極の解説。寄っている極はタイプコードの文字で決めるので、50% ちょうどの軸は同点ルール（3.4）で選ばれた極になる）、近い哲学者、正反対のタイプ（`opposite`: 4文字をすべて反対の極にしたタイプ（3.7 の `oppositeTypeCode`）のコード・名前・解説・4つの極の名前（`poles`、軸の順）と、そのタイプの哲学者（3.7 の `typePhilosopher`）の `id`・`name`・`imageKey`。哲学者がいない・2人以上なら 500） |
 | `GET /stats` | タイプ別の件数と割合 |
 
 web からは Hono RPC（`hc`）で型付きで呼ぶ。
@@ -223,7 +225,7 @@ web からは Hono RPC（`hc`）で型付きで呼ぶ。
 |---|---|---|
 | `/` | SSR + Client | スタート画面。背景全面に、海に並ぶ哲学者の胸像の動画を音なしで繰り返し流す（背景だけ Client Component）。画面が縦長なら縦長版、横長なら横長版を1つだけ（webm を再生できれば webm、できなければ mp4）fetch で取り、Blob URL にして流す（Workers の静的アセットは Range リクエストに 206 を返さず、Safari が直接の URL では再生しないため）。webm の再生に失敗したら mp4 を取り直し、mp4 も失敗したら静止画のままにする。取り終わるまでと、動きを減らす設定（`prefers-reduced-motion: reduce`）のときは静止画だけを出す。上に生成り色の半透明の層を重ね、その上に見出し・説明・「はじめる」ボタンだけを直接置く（ロゴの画像と文字の下地は置かない）。下地のない文字（見出し・説明）は `--fg` だけを使い、動画が真っ黒でもコントラストが 4.5:1 以上になる層の濃さにする。右下に動画を止める・流すボタン（再生が始まるか自動再生されないと分かってから出す。動きを減らす設定のとき・動画が使えないときは出さない）。部品は `apps/web/src/app/start-video.tsx`、クラス名は `start-` で始める（結果画面の `hero-` と区別する）。動画・静止画と権利メモ（`LICENSE-NOTES.txt`）は `apps/web/public/videos/` |
 | `/quiz` | SSR + Client | 設問は Server Component で取得し、回答の操作だけ Client Component |
-| `/result/[id]` | SSR | 結果。ヒーローの下に「X でシェア」（投稿画面 `x.com/intent/post` へのリンク。外部のスクリプトは読み込まない）と「リンクをコピー」のボタンを置く。`generateMetadata` で結果ごとのタイトル・説明・OGP を出す。OGP 画像はタイプ（16種類）だけで決まる（タイプ名・コード・4つの極と、そのタイプの哲学者の画像と名前を描く）ので、リクエストごとには描かず、`apps/web/scripts/generate-og.ts` で `public/og/<コード>.png` に事前に作って配る（Workers の無料プランの CPU 時間に収めるため） |
+| `/result/[id]` | SSR | 結果。ヒーローの下に「X でシェア」（投稿画面 `x.com/intent/post` へのリンク。外部のスクリプトは読み込まない）と「リンクをコピー」のボタンを置く。強み・弱みの節の後に「あなたと正反対のタイプ」の節を置き、そのタイプの哲学者の肖像と名前、コード、タイプ名、4つの極の名前、解説を出す。`generateMetadata` で結果ごとのタイトル・説明・OGP を出す。OGP 画像はタイプ（16種類）だけで決まる（タイプ名・コード・4つの極と、そのタイプの哲学者の画像と名前を描く）ので、リクエストごとには描かず、`apps/web/scripts/generate-og.ts` で `public/og/<コード>.png` に事前に作って配る（Workers の無料プランの CPU 時間に収めるため） |
 
 画面は v1 の `src/components` を流用せず書き直す。全問必須（v1 と同じ）。
 

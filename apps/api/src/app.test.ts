@@ -6,6 +6,7 @@ import { QUESTIONS } from './data/questions.ts'
 import { TYPES } from './data/types.ts'
 import { AXES, POLE_DESCRIPTIONS } from './data/axes.ts'
 import { TYPE_QUALITIES } from './data/type-qualities.ts'
+import { PHILOSOPHERS } from './data/philosophers.ts'
 
 const setup = () => createApp(createMemoryStore())
 
@@ -217,6 +218,66 @@ describe('GET /diagnoses/:id', () => {
         const app = createApp({ ...store, getTypeQualities: async () => qualities })
         const res = await diagnoseAndGet(app, allPositive)
         expect(res.status).toBe(500)
+    })
+
+    test('正反対のタイプ（4文字をすべて反対の極にしたタイプ）と、そのタイプの哲学者を返す', async () => {
+        const body = (await (await diagnoseAndGet(setup(), allPositive)).json()) as Record<string, unknown>
+        const atlk = TYPES.find((type) => type.code === 'ATLK')
+        // HEPS の正反対は ATLK。座標の符号がすべて負の哲学者はピタゴラス
+        expect(body.opposite).toEqual({
+            code: 'ATLK',
+            name: atlk?.name,
+            description: atlk?.description,
+            // ATLK の4つの極の名前（軸の順）
+            poles: AXES.map((axis) => axis.negative),
+            philosopher: { id: 'pythagoras', name: 'ピタゴラス', imageKey: 'pythagoras' },
+        })
+    })
+
+    test('全問「どちらでもない」（ATPS）なら、正反対は HELK', async () => {
+        const neutral = QUESTIONS.map((q) => ({ questionId: q.id, value: 0 }))
+        const body = (await (await diagnoseAndGet(setup(), neutral)).json()) as {
+            opposite: { code: string; poles: string[] }
+        }
+        expect(body.opposite.code).toBe('HELK')
+        // good・knowledge は正の極、society・stance は負の極
+        expect(body.opposite.poles).toEqual([AXES[0].positive, AXES[1].positive, AXES[2].negative, AXES[3].negative])
+    })
+
+    test('正反対のタイプがタイプの一覧になければ 500', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        try {
+            const store = createMemoryStore()
+            const app = createApp({ ...store, getTypes: async () => TYPES.filter((type) => type.code !== 'ATLK') })
+            const res = await diagnoseAndGet(app, allPositive)
+            expect(res.status).toBe(500)
+        } finally {
+            vi.restoreAllMocks()
+        }
+    })
+
+    test.each([
+        ['いない', () => PHILOSOPHERS.filter((philosopher) => philosopher.id !== 'pythagoras')],
+        [
+            '2人以上いる',
+            () => [
+                ...PHILOSOPHERS,
+                {
+                    ...PHILOSOPHERS.find((philosopher) => philosopher.id === 'pythagoras')!,
+                    id: 'plato' as const,
+                },
+            ],
+        ],
+    ])('正反対のタイプの哲学者が%sなら 500', async (_, philosophers) => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        try {
+            const store = createMemoryStore()
+            const app = createApp({ ...store, getPhilosophers: async () => philosophers() })
+            const res = await diagnoseAndGet(app, allPositive)
+            expect(res.status).toBe(500)
+        } finally {
+            vi.restoreAllMocks()
+        }
     })
 
     test('存在しない id は 404', async () => {

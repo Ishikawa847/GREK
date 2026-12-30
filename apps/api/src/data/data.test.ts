@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
-import { AXIS_IDS, nearestPhilosopher, typePoles, validateDefinitions, type Coordinate } from '@grek/core'
+import {
+    AXIS_IDS,
+    nearestPhilosopher,
+    oppositeTypeCode,
+    typePhilosopher,
+    typePoles,
+    validateDefinitions,
+    type Coordinate,
+} from '@grek/core'
 import { AXES, POLE_DESCRIPTIONS } from './axes.ts'
 import { PHILOSOPHERS } from './philosophers.ts'
 import { QUESTIONS } from './questions.ts'
@@ -111,6 +119,15 @@ describe('マスタデータ', () => {
         expect(PHILOSOPHERS).toHaveLength(16)
         for (const philosopher of PHILOSOPHERS) {
             for (const value of Object.values(philosopher.coordinate)) expect(Math.abs(value), philosopher.id).toBe(2)
+        }
+    })
+
+    test('16タイプすべてで、タイプの哲学者と正反対のタイプの哲学者が1人ずつ決まる（結果画面の「正反対のタイプ」）', () => {
+        for (const { code } of TYPES) {
+            expect(typePhilosopher(code, AXES, PHILOSOPHERS).id, code).toBe(PHILOSOPHER_OF_TYPE[code])
+            const opposite = oppositeTypeCode(code, AXES)
+            expect(TYPES.map((type) => type.code)).toContain(opposite)
+            expect(typePhilosopher(opposite, AXES, PHILOSOPHERS).id, opposite).toBe(PHILOSOPHER_OF_TYPE[opposite])
         }
     })
 
