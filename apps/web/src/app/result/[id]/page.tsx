@@ -9,7 +9,7 @@ import { api } from '@/lib/api'
 import { resultMetadata, siteOrigin } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
 import { loadStats, typeShare } from '@/lib/stats'
-import { typeLetters } from '@/lib/type-letters'
+import { traitOf, typeLetters } from '@/lib/type-letters'
 
 export const dynamic = 'force-dynamic'
 
@@ -61,13 +61,14 @@ export default async function ResultPage({ params }: Props) {
                 <p className="hero-eyebrow">あなたに近い哲学者</p>
                 {image && (
                     <div className="hero-portrait">
-                        <Image src={image} alt={result.philosopher.name} />
+                        <Image src={image} alt={result.philosopher.name} loading="eager" />
                     </div>
                 )}
                 <p className="hero-name">
                     <strong>{result.philosopher.name}</strong>
                     {result.philosopher.school && <span className="muted">{result.philosopher.school}</span>}
                 </p>
+                <p className="hero-description muted">{result.philosopher.description}</p>
                 <blockquote className="hero-quote">「{result.philosopher.quote}」</blockquote>
                 <hr className="hero-divider" />
                 <p className="hero-eyebrow">あなたのタイプ</p>
@@ -97,8 +98,7 @@ export default async function ResultPage({ params }: Props) {
                 const percent: unknown = (result.percents as Record<string, unknown>)[axis.id]
                 // axes と percents の軸がずれていたら、NaN% を出さずにエラーにする
                 if (typeof percent !== 'number') throw new Error(`percent not found for axis ${axis.id}`)
-                const trait = result.traits.find((candidate) => candidate.axisId === axis.id)
-                if (!trait) throw new Error(`trait not found for axis ${axis.id}`)
+                const trait = traitOf(result.traits, axis.id)
                 return (
                     <div key={axis.id} className="card">
                         <strong>

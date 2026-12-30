@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'vitest'
-import { typeLetters } from './type-letters.ts'
+import { traitOf, typeLetters } from './type-letters.ts'
 
 const axes = [{ id: 'good' }, { id: 'knowledge' }]
+
+describe('traitOf', () => {
+    test('軸の trait を返し、なければエラーにする', () => {
+        const traits = [{ axisId: 'good', code: 'H', label: '快楽・平静' }]
+        expect(traitOf(traits, 'good')).toEqual(traits[0])
+        expect(() => traitOf(traits, 'knowledge')).toThrow('trait not found for axis knowledge')
+    })
+})
 
 describe('typeLetters', () => {
     test('軸の順に、寄っている極の文字と名前を返す', () => {

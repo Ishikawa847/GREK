@@ -5,6 +5,8 @@
     --accent: #8a5a2b;
     --line: #d9cfbf;
     --card: #fffdf8;
+    /* 結果画面の哲学者の言葉 */
+    --quote: #5e3c1b;
 }
 
 * {
@@ -301,6 +303,12 @@ h2 {
     margin: 16px 0 0;
 }
 
+.hero-description {
+    max-width: 560px;
+    margin: 4px auto 0;
+    font-size: 15px;
+}
+
 .hero-name strong {
     font-size: 30px;
     line-height: 1.3;
@@ -313,7 +321,7 @@ h2 {
 .hero-quote {
     max-width: 560px;
     margin: 12px auto 0;
-    color: #5e3c1b;
+    color: var(--quote);
     font-size: 20px;
     line-height: 1.9;
 }
@@ -396,8 +404,13 @@ h2 {
         gap: 8px;
     }
 
+    /* 4つを1行に収める（80px×4 + 8px×3 = 344px。「秩序への信頼」も12px なら1行） */
     .type-letters li {
-        width: 70px;
+        width: 80px;
+    }
+
+    .type-letter-label {
+        font-size: 12px;
     }
 
     .type-letter {
