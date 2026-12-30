@@ -51,7 +51,7 @@ function QualityMark({ kind }: { kind: 'strength' | 'weakness' }) {
 }
 
 // 強み・弱みのカード。見出し（h3）の下に、印と見出し・1文の説明を並べる
-function QualityList({
+function QualityCard({
     kind,
     title,
     items,
@@ -174,8 +174,8 @@ export default async function ResultPage({ params }: Props) {
             {/* 強みと弱みを見比べやすく、PC では左右2列、狭い画面では縦に並べる */}
             <h2>強みと弱み</h2>
             <div className="quality-columns">
-                <QualityList kind="strength" title="あなたの強み" items={result.strengths} />
-                <QualityList kind="weakness" title="あなたの弱み" items={result.weaknesses} />
+                <QualityCard kind="strength" title="あなたの強み" items={result.strengths} />
+                <QualityCard kind="weakness" title="あなたの弱み" items={result.weaknesses} />
             </div>
 
             <p className="center">

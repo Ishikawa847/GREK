@@ -346,7 +346,7 @@ h2 {
 /* 強み・弱みのカード。PC では左右2列、狭い画面では縦に並べる */
 .quality-columns {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     gap: 20px;
     margin: 16px 0;
 }
