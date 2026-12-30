@@ -12,3 +12,17 @@
 リポジトリでの名前（2026-12-30 付け替え）: philosophers-trailer-landscape-1280x720.{mp4,webm} → hero-landscape.{mp4,webm}、philosophers-trailer-portrait-720x1280.{mp4,webm} → hero-portrait.{mp4,webm}、
 poster-trailer-landscape-1280x720.jpg → hero-landscape.jpg、poster-trailer-portrait-720x1280.jpg → hero-portrait.jpg。中身は変えていない。
 生成に使ったコード（src/）はリポジトリに含めていない。
+
+---
+
+grek-x-square-1080x1080.mp4（X 用の宣伝動画・正方形） — 権利メモ（2026-12-30 作成）
+
+使用した外部素材
+- 胸像の土台（顔・首・胸の3Dモデルと凹凸画像）: "Marble Bust 01" / Rico Cilliers / Poly Haven
+  https://polyhaven.com/a/marble_bust_01  CC0（商用利用可・クレジット不要） https://polyhaven.com/license
+- 書体: Shippori Mincho B1（日本語）、Cinzel（GREK）  SIL Open Font License 1.1（動画での商用利用可）
+
+髪・ひげ・海・空・雲・光・カメラはプログラムで生成しました。描画には Three.js（MIT License）を使用。動画に Three.js 自体は含まれません。
+音楽・効果音はすべてプログラムで合成したもので、録音素材・既存曲は使っていません。
+特定の実在の彫刻や人物の再現ではありません。
+ファイル名と中身は元のままです。生成に使ったコード（src/）はリポジトリに含めていません。
