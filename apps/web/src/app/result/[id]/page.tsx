@@ -8,7 +8,7 @@ import { cache } from 'react'
 import { api } from '@/lib/api'
 import { resultMetadata, siteOrigin } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
-import { loadStats, typeShare } from '@/lib/stats'
+import { loadStats, sharePer100, typeShare } from '@/lib/stats'
 import { traitSlider } from '@/lib/trait-slider'
 import { traitOf, typeLetters } from '@/lib/type-letters'
 
@@ -84,7 +84,8 @@ function QualityCard({
 export default async function ResultPage({ params }: Props) {
     const { id } = await params
     const [result, stats] = await Promise.all([getResult(id), loadStats(() => api().stats.$get())])
-    const share = stats && typeShare(stats, result.type.code)
+    const typeShareOfAll = stats && typeShare(stats, result.type.code)
+    const share = typeShareOfAll && { total: typeShareOfAll.total, per100: sharePer100(typeShareOfAll.percent) }
     const image = philosopherImage(result.philosopher.imageKey)
     const letters = typeLetters(result.axes, result.traits)
 
@@ -120,10 +121,24 @@ export default async function ResultPage({ params }: Props) {
             </section>
             <p>{result.type.description}</p>
             {share && (
-                <p className="center muted">
-                    このタイプは全体の <strong>{share.percent}%</strong>（{share.total.toLocaleString('ja-JP')}{' '}
-                    件の診断のうち）
-                </p>
+                <section className="card share">
+                    {/* 100個の点のうち、100人あたりの人数だけ塗る。点は1つずつ読み上げず、図全体に説明を付ける */}
+                    <div className="share-dots" role="img" aria-label={share.per100.label}>
+                        {Array.from({ length: 100 }, (_, index) => (
+                            <span
+                                key={index}
+                                className={index < share.per100.filled ? 'share-dot filled' : 'share-dot'}
+                            />
+                        ))}
+                    </div>
+                    <div className="share-text">
+                        <p className="share-lead muted">このタイプは</p>
+                        <p className="share-count">
+                            {share.per100.lead} <span className="share-emphasis">{share.per100.emphasis}</span>
+                        </p>
+                        <p className="share-total muted">（{share.total.toLocaleString('ja-JP')}件の診断のうち）</p>
+                    </div>
+                </section>
             )}
 
             <h2>性格特性</h2>

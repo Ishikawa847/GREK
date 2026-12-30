@@ -232,6 +232,61 @@ h2 {
     color: #a12b2b;
 }
 
+/* 結果画面のタイプの全体比率。左に 20列×5行 の点の図、右に「100人中 ○人」。狭い画面では縦に並べて中央にそろえる */
+.share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px 28px;
+    padding: 20px 28px;
+    border-radius: 16px;
+}
+
+.share-dots {
+    display: grid;
+    grid-template-columns: repeat(20, 8px);
+    gap: 4px;
+}
+
+.share-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line);
+}
+
+.share-dot.filled {
+    background: var(--accent);
+}
+
+.share-text p {
+    margin: 0;
+}
+
+.share-lead {
+    font-size: 15px;
+}
+
+.share-count {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.share-emphasis {
+    color: var(--accent);
+}
+
+.share-total {
+    font-size: 13px;
+}
+
+@media (max-width: 520px) {
+    .share-text {
+        text-align: center;
+    }
+}
+
 /* 結果画面の性格特性。軸ごとに、両端の極の文字の間に棒を置き、寄っている側の端から % だけ塗る */
 .trait {
     padding: 24px 28px;

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { MIN_TOTAL_FOR_SHARE, loadStats, typeShare } from './stats.ts'
+import { MIN_TOTAL_FOR_SHARE, loadStats, sharePer100, typeShare } from './stats.ts'
 
 const stats = (total: number, types: { code: string; count: number }[]) => ({
     total,
@@ -21,6 +21,30 @@ describe('typeShare', () => {
 
     test('集計にないタイプは 0%', () => {
         expect(typeShare(stats(120, [{ code: 'ATPS', count: 120 }]), 'HEPS')).toEqual({ percent: 0, total: 120 })
+    })
+})
+
+describe('sharePer100', () => {
+    test('% を四捨五入した人数だけ点を塗り、「100人中 ○人」と出す', () => {
+        expect(sharePer100(6.3)).toEqual({ filled: 6, lead: '100人中', emphasis: '6人', label: '100人中6人' })
+        expect(sharePer100(12)).toEqual({ filled: 12, lead: '100人中', emphasis: '12人', label: '100人中12人' })
+    })
+
+    test('四捨五入の境目（.5 は切り上げ、.4 は切り捨て）', () => {
+        expect(sharePer100(6.5).filled).toBe(7)
+        expect(sharePer100(6.4).filled).toBe(6)
+        expect(sharePer100(0.5)).toEqual({ filled: 1, lead: '100人中', emphasis: '1人', label: '100人中1人' })
+    })
+
+    test('0人になるときは「100人に1人未満」と出し、点は塗らない', () => {
+        expect(sharePer100(0.4)).toEqual({ filled: 0, lead: '100人に', emphasis: '1人未満', label: '100人に1人未満' })
+        expect(sharePer100(0)).toEqual({ filled: 0, lead: '100人に', emphasis: '1人未満', label: '100人に1人未満' })
+    })
+
+    test('100人のときは全部塗り、100人を超えない', () => {
+        expect(sharePer100(100)).toEqual({ filled: 100, lead: '100人中', emphasis: '100人', label: '100人中100人' })
+        expect(sharePer100(99.6).filled).toBe(100)
+        expect(sharePer100(120).filled).toBe(100)
     })
 })
 

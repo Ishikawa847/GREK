@@ -11,6 +11,14 @@ export const typeShare = (stats: Stats, code: string): { percent: number; total:
     return { percent: Math.round(ratio * 1000) / 10, total: stats.total }
 }
 
+// 全体比率を「100人中 ○人」で見せるための値。人数は %（typeShare の percent）を四捨五入した整数で、100人を超えない。
+// 0人になるときは「100人に1人未満」と出し、点は塗らない。filled は 100個の点のうち塗る数、label は図の読み上げ用
+export const sharePer100 = (percent: number): { filled: number; lead: string; emphasis: string; label: string } => {
+    const people = Math.min(100, Math.max(0, Math.round(percent)))
+    const [lead, emphasis] = people === 0 ? ['100人に', '1人未満'] : ['100人中', `${people}人`]
+    return { filled: people, lead, emphasis, label: `${lead}${emphasis}` }
+}
+
 // 集計を取る。取れなくても結果は出したいので、失敗したら null にして比率を出さない
 export const loadStats = async (
     fetchStats: () => Promise<{ ok: boolean; status: number; json: () => Promise<Stats> }>,
