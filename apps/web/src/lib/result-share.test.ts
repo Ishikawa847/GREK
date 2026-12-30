@@ -3,7 +3,8 @@ import { PHILOSOPHERS } from '../../../api/src/data/philosophers.ts'
 import { TYPES } from '../../../api/src/data/types.ts'
 import {
     COPY_FEEDBACK_MS,
-    copyLabel,
+    INITIAL_COPY,
+    copyMessage,
     copyLink,
     copyReducer,
     resultUrl,
@@ -78,16 +79,32 @@ describe('今のデータでの文の長さ', () => {
     })
 })
 
-describe('copyReducer と copyLabel', () => {
-    test('コピーに成功したら「コピーしました」、失敗したら「コピーできませんでした」、時間がたったら元に戻す', () => {
-        const copied = copyReducer('idle', { type: 'copied' })
-        expect(copied).toBe('copied')
-        expect(copyLabel(copied)).toBe('コピーしました')
+describe('copyReducer と copyMessage', () => {
+    test('コピーに成功したら「コピーしました」、失敗したら「コピーできませんでした」、時間がたったら消す', () => {
+        const copied = copyReducer(INITIAL_COPY, { type: 'copied' })
+        expect(copied.status).toBe('copied')
+        expect(copyMessage(copied.status)).toBe('コピーしました')
         const failed = copyReducer(copied, { type: 'failed' })
-        expect(failed).toBe('failed')
-        expect(copyLabel(failed)).toBe('コピーできませんでした')
-        expect(copyReducer(failed, { type: 'reset' })).toBe('idle')
-        expect(copyLabel('idle')).toBe('リンクをコピー')
+        expect(failed.status).toBe('failed')
+        expect(copyMessage(failed.status)).toBe('コピーできませんでした')
+        const reset = copyReducer(failed, { type: 'reset', seq: failed.seq })
+        expect(reset.status).toBe('idle')
+        expect(copyMessage(reset.status)).toBe('')
+    })
+
+    test('押すたびに連番を進める（同じ結果が続いても、表示を出し直してタイマーを延ばす）', () => {
+        const first = copyReducer(INITIAL_COPY, { type: 'copied' })
+        const second = copyReducer(first, { type: 'copied' })
+        expect(second.status).toBe('copied')
+        expect(second.seq).toBe(first.seq + 1)
+        expect(copyReducer(second, { type: 'failed' }).seq).toBe(second.seq + 1)
+    })
+
+    test('前に押した分のタイマーの reset では消さない', () => {
+        const first = copyReducer(INITIAL_COPY, { type: 'copied' })
+        const second = copyReducer(first, { type: 'copied' })
+        expect(copyReducer(second, { type: 'reset', seq: first.seq })).toBe(second)
+        expect(copyReducer(second, { type: 'reset', seq: second.seq })).toEqual({ status: 'idle', seq: second.seq })
     })
 
     test('知らせる時間は2秒ほど', () => {

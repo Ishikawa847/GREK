@@ -1,18 +1,20 @@
 'use client'
 
 import { useEffect, useReducer } from 'react'
-import { COPY_FEEDBACK_MS, copyLabel, copyLink, copyReducer } from '@/lib/result-share'
+import { COPY_FEEDBACK_MS, copyLink, copyMessage, copyReducer, INITIAL_COPY } from '@/lib/result-share'
 
-// 結果ページの URL をクリップボードにコピーするボタン。結果はボタンの文言と aria-live の領域で知らせ、
-// 2秒ほどで元の文言に戻す
+// 結果ページの URL をクリップボードにコピーするボタンと、結果を知らせる文言。
+// ボタンの文言は変えず（幅が変わらず、二重に読まれないように）、結果はボタンの並びの下の aria-live の領域に出す。
+// 押すたびに連番が進むので、2秒以内に押し直しても表示を出し直し、タイマーも延ばす
 export function CopyLinkButton({ url }: { url: string }) {
-    const [state, dispatch] = useReducer(copyReducer, 'idle')
+    const [state, dispatch] = useReducer(copyReducer, INITIAL_COPY)
 
     useEffect(() => {
-        if (state === 'idle') return
-        const timer = setTimeout(() => dispatch({ type: 'reset' }), COPY_FEEDBACK_MS)
+        if (state.status === 'idle') return
+        const seq = state.seq
+        const timer = setTimeout(() => dispatch({ type: 'reset', seq }), COPY_FEEDBACK_MS)
         return () => clearTimeout(timer)
-    }, [state])
+    }, [state.status, state.seq])
 
     const copy = async () => {
         // http のページや古いブラウザでは navigator.clipboard がない
@@ -23,11 +25,12 @@ export function CopyLinkButton({ url }: { url: string }) {
     return (
         <>
             <button type="button" className="result-share-button result-share-copy" onClick={copy}>
-                {copyLabel(state)}
+                リンクをコピー
             </button>
-            <span className="visually-hidden" aria-live="polite">
-                {state === 'idle' ? '' : copyLabel(state)}
-            </span>
+            <p className="result-share-status muted" aria-live="polite">
+                {/* 押すたびに中身を作り直し、同じ文言でも読み上げさせる */}
+                {state.status !== 'idle' && <span key={state.seq}>{copyMessage(state.status)}</span>}
+            </p>
         </>
     )
 }

@@ -42,27 +42,32 @@ export const shareText = ({ typeName, typeCode, philosopherName }: ShareSubject)
 export const xShareUrl = ({ text, url }: { text: string; url: string }): string =>
     `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`
 
-// リンクのコピーの状態。idle → copied / failed → （COPY_FEEDBACK_MS の後で）idle
-export type CopyState = 'idle' | 'copied' | 'failed'
-export type CopyAction = { type: 'copied' } | { type: 'failed' } | { type: 'reset' }
+// リンクのコピーの状態。idle → copied / failed → （COPY_FEEDBACK_MS の後で）idle。
+// seq は押すたびに進める連番。同じ結果が続いても表示を出し直し（読み上げさせ）、タイマーを延ばすのに使う
+export type CopyStatus = 'idle' | 'copied' | 'failed'
+export type CopyState = { status: CopyStatus; seq: number }
+export type CopyAction = { type: 'copied' } | { type: 'failed' } | { type: 'reset'; seq: number }
+
+export const INITIAL_COPY: CopyState = { status: 'idle', seq: 0 }
 
 export const COPY_FEEDBACK_MS = 2000
 
-export const copyReducer = (_state: CopyState, action: CopyAction): CopyState => {
+export const copyReducer = (state: CopyState, action: CopyAction): CopyState => {
     switch (action.type) {
         case 'copied':
-            return 'copied'
         case 'failed':
-            return 'failed'
+            return { status: action.type, seq: state.seq + 1 }
         case 'reset':
-            return 'idle'
+            // 前に押した分のタイマーが遅れて来ても、新しい表示は消さない
+            return action.seq === state.seq ? { status: 'idle', seq: state.seq } : state
     }
 }
 
-export const copyLabel = (state: CopyState): string => {
-    switch (state) {
+// ボタンの下に出す結果の文言。何もないときは空
+export const copyMessage = (status: CopyStatus): string => {
+    switch (status) {
         case 'idle':
-            return 'リンクをコピー'
+            return ''
         case 'copied':
             return 'コピーしました'
         case 'failed':
@@ -70,10 +75,10 @@ export const copyLabel = (state: CopyState): string => {
     }
 }
 
-type Clipboard = { writeText: (text: string) => Promise<void> }
+type ClipboardWriter = { writeText: (text: string) => Promise<void> }
 
 // クリップボードに書く。API がない（http や古いブラウザ）・権限がなく断られたときは failed
-export const copyLink = async (clipboard: Clipboard | undefined, url: string): Promise<'copied' | 'failed'> => {
+export const copyLink = async (clipboard: ClipboardWriter | undefined, url: string): Promise<'copied' | 'failed'> => {
     if (!clipboard) return 'failed'
     try {
         await clipboard.writeText(url)

@@ -133,13 +133,6 @@ export default async function ResultPage({ params }: Props) {
                 </ol>
             </section>
             <p>{result.type.description}</p>
-            {/* 外部のスクリプトは読み込まず、X は投稿画面へのリンクだけにする */}
-            <div className="result-share">
-                <a className="result-share-button result-share-x" href={xUrl} target="_blank" rel="noopener noreferrer">
-                    X でシェア
-                </a>
-                <CopyLinkButton url={pageUrl} />
-            </div>
             {share && (
                 <section className="card share">
                     {/* 100個の点のうち、100人あたりの人数だけ塗る。点は1つずつ読み上げず、図全体に説明を付ける */}
@@ -161,6 +154,13 @@ export default async function ResultPage({ params }: Props) {
                     </div>
                 </section>
             )}
+            {/* 全体比率の後に置く（比率が出ないときは解説のすぐ後）。外部のスクリプトは読み込まず、X は投稿画面へのリンクだけにする */}
+            <div className="result-share">
+                <a className="result-share-button result-share-x" href={xUrl} target="_blank" rel="noopener noreferrer">
+                    X でシェア
+                </a>
+                <CopyLinkButton url={pageUrl} />
+            </div>
 
             <h2>性格特性</h2>
             <p className="muted">
