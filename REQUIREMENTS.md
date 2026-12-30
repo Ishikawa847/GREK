@@ -221,7 +221,7 @@ web からは Hono RPC（`hc`）で型付きで呼ぶ。
 
 | パス | 描画 | 内容 |
 |---|---|---|
-| `/` | SSR | スタート画面 |
+| `/` | SSR + Client | スタート画面。背景全面に、海に並ぶ哲学者の胸像の動画を音なしで繰り返し流す（背景だけ Client Component）。画面が縦長なら縦長版、横長なら横長版だけを読み込み、読み込むまでと、動きを減らす設定（`prefers-reduced-motion: reduce`）のときは静止画だけを出す。上に生成り色の半透明の層と文字の下地を重ね、文字のコントラストを 4.5:1 以上にする。右下に動画を止める・流すボタン（動きを減らす設定のときは出さない）。動画・静止画と権利メモ（`LICENSE-NOTES.txt`）は `apps/web/public/videos/` |
 | `/quiz` | SSR + Client | 設問は Server Component で取得し、回答の操作だけ Client Component |
 | `/result/[id]` | SSR | 結果。`generateMetadata` で結果ごとのタイトル・説明・OGP を出す。OGP 画像はタイプ（16種類）だけで決まる（タイプ名・コード・4つの極と、そのタイプの哲学者の画像と名前を描く）ので、リクエストごとには描かず、`apps/web/scripts/generate-og.ts` で `public/og/<コード>.png` に事前に作って配る（Workers の無料プランの CPU 時間に収めるため） |
 
