@@ -279,6 +279,7 @@ h2 {
 }
 
 .hero-portrait {
+    width: fit-content;
     margin: 0 auto;
     padding: 20px;
     border: 1px solid var(--line);
@@ -350,6 +351,7 @@ h2 {
     list-style: none;
 }
 
+/* 幅 80px。スマホでは間隔 8px で 80px×4 + 8px×3 = 344px になり、390px 幅でも1行に収まる */
 .type-letters li {
     display: flex;
     flex-direction: column;
@@ -409,7 +411,7 @@ h2 {
         gap: 8px;
     }
 
-    /* 4つを1行に収める（80px×4 + 8px×3 = 344px。「秩序への信頼」も12px なら1行） */
+    /* 「秩序への信頼」も1行に収める */
     .type-letter-label {
         font-size: 12px;
     }
