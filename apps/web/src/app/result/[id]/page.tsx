@@ -8,7 +8,7 @@ import { cache } from 'react'
 import { api } from '@/lib/api'
 import { resultMetadata, siteOrigin } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
-import { loadStats, sharePer100, typeShare } from '@/lib/stats'
+import { loadStats, sharePer100, typeRatio, typeShare } from '@/lib/stats'
 import { traitSlider } from '@/lib/trait-slider'
 import { traitOf, typeLetters } from '@/lib/type-letters'
 
@@ -85,7 +85,8 @@ export default async function ResultPage({ params }: Props) {
     const { id } = await params
     const [result, stats] = await Promise.all([getResult(id), loadStats(() => api().stats.$get())])
     const typeShareOfAll = stats && typeShare(stats, result.type.code)
-    const share = typeShareOfAll && { total: typeShareOfAll.total, per100: sharePer100(typeShareOfAll.percent) }
+    const ratio = stats && typeRatio(stats, result.type.code)
+    const share = typeShareOfAll && ratio !== null && { total: typeShareOfAll.total, per100: sharePer100(ratio) }
     const image = philosopherImage(result.philosopher.imageKey)
     const letters = typeLetters(result.axes, result.traits)
 
@@ -134,7 +135,8 @@ export default async function ResultPage({ params }: Props) {
                     <div className="share-text">
                         <p className="share-lead muted">このタイプは</p>
                         <p className="share-count">
-                            {share.per100.lead} <span className="share-emphasis">{share.per100.emphasis}</span>
+                            {share.per100.lead}
+                            <span className="share-emphasis">{share.per100.emphasis}</span>
                         </p>
                         <p className="share-total muted">（{share.total.toLocaleString('ja-JP')}件の診断のうち）</p>
                     </div>
