@@ -279,7 +279,6 @@ h2 {
 }
 
 .hero-portrait {
-    width: 260px;
     margin: 0 auto;
     padding: 20px;
     border: 1px solid var(--line);
@@ -287,10 +286,12 @@ h2 {
     background: var(--card);
 }
 
+/* 画像そのものを固定の大きさにする（哲学者ごとに縦横比が違っても高さが変わらない） */
 .hero-portrait img {
     display: block;
-    width: 100%;
-    height: auto;
+    width: 260px;
+    height: 281px;
+    object-fit: contain;
     border-radius: 8px;
 }
 
@@ -379,8 +380,12 @@ h2 {
 /* スマホでは、1画面目にタイプ名まで入る大きさにし、4つの箱を1行に収める */
 @media (max-width: 480px) {
     .hero-portrait {
-        width: 170px;
         padding: 14px;
+    }
+
+    .hero-portrait img {
+        width: 170px;
+        height: 184px;
     }
 
     .hero-name strong {
@@ -405,10 +410,6 @@ h2 {
     }
 
     /* 4つを1行に収める（80px×4 + 8px×3 = 344px。「秩序への信頼」も12px なら1行） */
-    .type-letters li {
-        width: 80px;
-    }
-
     .type-letter-label {
         font-size: 12px;
     }

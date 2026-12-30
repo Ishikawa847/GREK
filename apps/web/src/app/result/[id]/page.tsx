@@ -68,12 +68,12 @@ export default async function ResultPage({ params }: Props) {
                     <strong>{result.philosopher.name}</strong>
                     {result.philosopher.school && <span className="muted">{result.philosopher.school}</span>}
                 </p>
-                <p className="hero-description muted">{result.philosopher.description}</p>
                 <blockquote className="hero-quote">「{result.philosopher.quote}」</blockquote>
+                <p className="hero-description muted">{result.philosopher.description}</p>
                 <hr className="hero-divider" />
                 <p className="hero-eyebrow">あなたのタイプ</p>
                 <h1 className="hero-type">{result.type.name}</h1>
-                <ol className="type-letters" aria-label={`タイプコード ${result.type.code}`}>
+                <ol className="type-letters" role="list" aria-label={`タイプコード ${result.type.code}`}>
                     {letters.map((letter) => (
                         <li key={letter.code}>
                             <span className="type-letter">{letter.code}</span>
