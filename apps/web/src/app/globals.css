@@ -9,6 +9,8 @@
     --track: #ece4d6;
     /* 結果画面の哲学者の言葉 */
     --quote: #5e3c1b;
+    /* 結果画面の強みの見出しと印。--card の上でコントラスト比 6.3:1 */
+    --strength: #2f6b3a;
 }
 
 * {
@@ -341,19 +343,70 @@ h2 {
     margin: 12px 0 0;
 }
 
-/* 強み・弱みの一覧。見出しと1文の説明を、項目ごとに線で区切る */
+/* 強み・弱みのカード。PC では左右2列、狭い画面では縦に並べる */
+.quality-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
+    margin: 16px 0;
+}
+
+.quality-card {
+    padding: 24px 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+}
+
+.quality-card h3 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+/* 項目は、左に印、右に見出しと1文の説明 */
 .qualities {
+    margin: 0;
+    padding: 0;
     list-style: none;
 }
 
+.qualities li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
 .qualities li + li {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
+    margin-top: 16px;
+}
+
+.quality-mark {
+    flex: none;
+    margin-top: 4px;
+}
+
+/* カードの見出しと印の色。強みは緑、弱みは --accent */
+.quality-card.strength h3,
+.quality-card.strength .quality-mark {
+    color: var(--strength);
+}
+
+.quality-card.weakness h3,
+.quality-card.weakness .quality-mark {
+    color: var(--accent);
 }
 
 .qualities p {
     margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+@media (max-width: 520px) {
+    .quality-card {
+        padding: 20px;
+    }
 }
 
 /* 結果画面の最初（ヒーロー）。哲学者とタイプを中央にそろえて大きく出す */

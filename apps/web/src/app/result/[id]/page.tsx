@@ -30,20 +30,54 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return resultMetadata(result.type, siteOrigin(getCloudflareContext().env.SITE_ORIGIN, await headers()))
 }
 
-// 強み・弱みの一覧。見出しと1文の説明を、項目ごとに線で区切って並べる
-function QualityList({ title, items }: { title: string; items: readonly { title: string; description: string }[] }) {
+// 強みの印（✓）と弱みの印（△）。線だけの SVG で、色は currentColor（カードの種類で変える）
+type QualityKind = 'strength' | 'weakness'
+
+function QualityMark({ kind }: { kind: QualityKind }) {
     return (
-        <>
-            <h2>{title}</h2>
-            <ul className="card qualities">
+        <svg
+            className="quality-mark"
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            {kind === 'strength' ? <path d="M4 10.5l4 4 8-9" /> : <path d="M10 3.5l7 12.5H3z" />}
+        </svg>
+    )
+}
+
+// 強み・弱みのカード。見出し（h3）の下に、印と見出し・1文の説明を並べる
+function QualityCard({
+    kind,
+    title,
+    items,
+}: {
+    kind: QualityKind
+    title: string
+    items: readonly { title: string; description: string }[]
+}) {
+    return (
+        <div className={`quality-card ${kind}`}>
+            <h3>{title}</h3>
+            {/* list-style: none でも Safari の VoiceOver にリストとして読ませるため、role="list" を付ける */}
+            <ul className="qualities" role="list">
                 {items.map((quality) => (
                     <li key={quality.title}>
-                        <strong>{quality.title}</strong>
-                        <p>{quality.description}</p>
+                        <QualityMark kind={kind} />
+                        <div>
+                            <strong>{quality.title}</strong>
+                            <p>{quality.description}</p>
+                        </div>
                     </li>
                 ))}
             </ul>
-        </>
+        </div>
     )
 }
 
@@ -139,8 +173,12 @@ export default async function ResultPage({ params }: Props) {
                 )
             })}
 
-            <QualityList title="あなたの強み" items={result.strengths} />
-            <QualityList title="あなたの弱み" items={result.weaknesses} />
+            {/* 強みと弱みを見比べやすく、PC では左右2列、狭い画面では縦に並べる */}
+            <h2>強みと弱み</h2>
+            <div className="quality-columns">
+                <QualityCard kind="strength" title="あなたの強み" items={result.strengths} />
+                <QualityCard kind="weakness" title="あなたの弱み" items={result.weaknesses} />
+            </div>
 
             <p className="center">
                 <Link href="/quiz" className="button">
