@@ -228,27 +228,115 @@ h2 {
     color: #a12b2b;
 }
 
-.axis-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.9rem;
+/* 結果画面の性格特性。軸ごとに、両端の極の文字の間に棒を置き、寄っている側の端から % だけ塗る */
+.trait {
+    padding: 24px 28px;
+    border-radius: 16px;
 }
 
-.bar {
-    height: 10px;
+.trait-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.trait-head .muted {
+    font-size: 15px;
+}
+
+.trait-score {
+    font-size: 24px;
+}
+
+.trait-percent {
+    color: var(--accent);
+}
+
+.trait-slider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.trait-pole {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--muted);
+    font-weight: bold;
+}
+
+.lean-left .trait-pole.pole-left,
+.lean-right .trait-pole.pole-right {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--card);
+}
+
+.trait-track {
+    position: relative;
+    flex: 1;
+    height: 12px;
     border-radius: 999px;
-    background: var(--line);
-    overflow: hidden;
+    background: #ece4d6;
+}
+
+.trait-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+/* 塗りの境目の印 */
+.trait-marker {
+    position: absolute;
+    top: 50%;
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    border: 4px solid var(--accent);
+    border-radius: 50%;
+    background: var(--card);
+    transform: translate(-50%, -50%);
+}
+
+.trait-names {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.lean-left .trait-names .pole-left,
+.lean-right .trait-names .pole-right {
+    color: var(--fg);
+    font-weight: bold;
+}
+
+@media (max-width: 520px) {
+    .trait {
+        padding: 20px;
+    }
+
+    .trait-score {
+        font-size: 20px;
+    }
 }
 
 .trait-description {
     margin: 12px 0 0;
-}
-
-.bar span {
-    display: block;
-    height: 100%;
-    background: var(--accent);
 }
 
 /* 強み・弱みの一覧。見出しと1文の説明を、項目ごとに線で区切る */

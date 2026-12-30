@@ -9,6 +9,7 @@ import { api } from '@/lib/api'
 import { resultMetadata, siteOrigin } from '@/lib/og'
 import { philosopherImage } from '@/lib/philosopher-images'
 import { loadStats, typeShare } from '@/lib/stats'
+import { traitSlider } from '@/lib/trait-slider'
 import { traitOf, typeLetters } from '@/lib/type-letters'
 
 export const dynamic = 'force-dynamic'
@@ -100,25 +101,38 @@ export default async function ResultPage({ params }: Props) {
                 // axes と percents の軸がずれていたら、NaN% を出さずにエラーにする
                 if (typeof percent !== 'number') throw new Error(`percent not found for axis ${axis.id}`)
                 const trait = traitOf(result.traits, axis.id)
+                const slider = traitSlider(trait)
                 return (
-                    <div key={axis.id} className="card">
-                        <strong>
-                            {axis.name}: {trait.percent}% {trait.label}
-                        </strong>
-                        <div className="axis-labels">
-                            <span>
-                                {axis.negativeCode} {axis.negative} {100 - percent}%
-                            </span>
-                            <span>
-                                {percent}% {axis.positive} {axis.positiveCode}
-                            </span>
+                    <div key={axis.id} className={`card trait lean-${slider.side}`}>
+                        <div className="trait-head">
+                            <span className="muted">{axis.name}</span>
+                            <strong className="trait-score">
+                                <span className="trait-percent">{trait.percent}%</span> {trait.label}
+                            </strong>
                         </div>
+                        {/* 読み上げでは両極の % を1つの画像として読ませ、丸の文字や棒は読ませない */}
                         <div
-                            className="bar"
+                            className="trait-slider"
                             role="img"
                             aria-label={`${axis.negative} ${100 - percent}%、${axis.positive} ${percent}%`}
                         >
-                            <span style={{ width: `${percent}%`, marginLeft: 'auto' }} />
+                            <span className="trait-pole pole-left" aria-hidden="true">
+                                {axis.negativeCode}
+                            </span>
+                            <span className="trait-track" aria-hidden="true">
+                                <span
+                                    className="trait-fill"
+                                    style={{ width: `${slider.fillPercent}%`, [slider.side]: 0 }}
+                                />
+                                <span className="trait-marker" style={{ left: `${slider.markerPercent}%` }} />
+                            </span>
+                            <span className="trait-pole pole-right" aria-hidden="true">
+                                {axis.positiveCode}
+                            </span>
+                        </div>
+                        <div className="trait-names">
+                            <span className="pole-left">{axis.negative}</span>
+                            <span className="pole-right">{axis.positive}</span>
                         </div>
                         <p className="trait-description">{trait.description}</p>
                     </div>
