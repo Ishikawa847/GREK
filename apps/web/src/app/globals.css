@@ -708,12 +708,11 @@ h2 {
        svh はスマホのアドレスバーが出ているときの高さで、出入りしても位置が大きく動かない（非対応の端末は vh） */
     min-height: calc(100vh - 96px);
     min-height: calc(100svh - 96px);
-    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-    padding: 24px 16px;
+    /* .container の余白は上 32px・下 64px で非対称なので、上に 32px 足して中心を画面の中央（50svh）にそろえる */
+    padding: 56px 16px 24px;
     color: var(--fg);
 }
 
