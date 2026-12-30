@@ -221,7 +221,7 @@ web からは Hono RPC（`hc`）で型付きで呼ぶ。
 
 | パス | 描画 | 内容 |
 |---|---|---|
-| `/` | SSR + Client | スタート画面。背景全面に、海に並ぶ哲学者の胸像の動画を音なしで繰り返し流す（背景だけ Client Component）。画面が縦長なら縦長版、横長なら横長版を1つだけ（webm を再生できれば webm、できなければ mp4）fetch で取り、Blob URL にして流す（Workers の静的アセットは Range リクエストに 206 を返さず、Safari が直接の URL では再生しないため）。webm の再生に失敗したら mp4 を取り直し、mp4 も失敗したら静止画のままにする。取り終わるまでと、動きを減らす設定（`prefers-reduced-motion: reduce`）のときは静止画だけを出す。上に生成り色の半透明の層と文字の下地を重ね、文字のコントラストを 4.5:1 以上にする。右下に動画を止める・流すボタン（再生が始まるか自動再生されないと分かってから出す。動きを減らす設定のとき・動画が使えないときは出さない）。部品は `apps/web/src/app/start-video.tsx`、クラス名は `start-` で始める（結果画面の `hero-` と区別する）。動画・静止画と権利メモ（`LICENSE-NOTES.txt`）は `apps/web/public/videos/` |
+| `/` | SSR + Client | スタート画面。背景全面に、海に並ぶ哲学者の胸像の動画を音なしで繰り返し流す（背景だけ Client Component）。画面が縦長なら縦長版、横長なら横長版を1つだけ（webm を再生できれば webm、できなければ mp4）fetch で取り、Blob URL にして流す（Workers の静的アセットは Range リクエストに 206 を返さず、Safari が直接の URL では再生しないため）。webm の再生に失敗したら mp4 を取り直し、mp4 も失敗したら静止画のままにする。取り終わるまでと、動きを減らす設定（`prefers-reduced-motion: reduce`）のときは静止画だけを出す。上に生成り色の半透明の層を重ね、その上に見出し・説明・「はじめる」ボタンだけを直接置く（ロゴの画像と文字の下地は置かない）。下地のない文字（見出し・説明）は `--fg` だけを使い、動画が真っ黒でもコントラストが 4.5:1 以上になる層の濃さにする。右下に動画を止める・流すボタン（再生が始まるか自動再生されないと分かってから出す。動きを減らす設定のとき・動画が使えないときは出さない）。部品は `apps/web/src/app/start-video.tsx`、クラス名は `start-` で始める（結果画面の `hero-` と区別する）。動画・静止画と権利メモ（`LICENSE-NOTES.txt`）は `apps/web/public/videos/` |
 | `/quiz` | SSR + Client | 設問は Server Component で取得し、回答の操作だけ Client Component |
 | `/result/[id]` | SSR | 結果。ヒーローの下に「X でシェア」（投稿画面 `x.com/intent/post` へのリンク。外部のスクリプトは読み込まない）と「リンクをコピー」のボタンを置く。`generateMetadata` で結果ごとのタイトル・説明・OGP を出す。OGP 画像はタイプ（16種類）だけで決まる（タイプ名・コード・4つの極と、そのタイプの哲学者の画像と名前を描く）ので、リクエストごとには描かず、`apps/web/scripts/generate-og.ts` で `public/og/<コード>.png` に事前に作って配る（Workers の無料プランの CPU 時間に収めるため） |
 

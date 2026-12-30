@@ -84,9 +84,6 @@ export function playbackReducer(state: PlaybackState, event: PlaybackEvent): Pla
     }
 }
 
-// 動画の上に重ねる生成り色の層の不透明度（globals.css の .start-background-overlay と同じ値。テストで確かめる）
-export const START_OVERLAY_OPACITY = 0.55
-
-// 文字の下に敷く生成り色の下地の不透明度（globals.css の .start-panel と同じ値。テストで確かめる）。
-// 層だけでは、動画が暗いときに薄い文字（--muted）が 4.5:1 に届かない
-export const START_PANEL_OPACITY = 0.85
+// 動画の上に重ねる生成り色の層の不透明度（globals.css の .start-background-overlay と同じ値。テストで確かめる）。
+// 文字の後ろに下地を敷かないので、動画が真っ黒でも --fg の文字が 4.5:1 以上になる濃さにする
+export const START_OVERLAY_OPACITY = 0.65
